@@ -1,0 +1,944 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux 학습 노트 · 2026.11.04</title><style>
+:root{color-scheme:light dark;--bg:#f7f8fb;--panel:#fff;--text:#1f2937;--muted:#667085;--line:#dfe5ee;--accent:#155e75;--soft:#eaf5f7;--code:#f1f5f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Malgun Gothic",sans-serif}a{color:var(--accent)}header{padding:28px 5vw 22px;background:var(--panel);border-bottom:1px solid var(--line)}header h1{margin:0;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em}header p{margin:6px 0;color:var(--muted)}.layout{display:grid;grid-template-columns:275px minmax(0,900px);gap:26px;max-width:1240px;margin:24px auto;padding:0 18px}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}aside h2{font-size:16px;margin:0 0 8px}nav a{display:flex;gap:9px;text-decoration:none;padding:7px;border-radius:7px;line-height:1.45;font-size:14px}nav a:hover{background:var(--soft)}nav span{font-variant-numeric:tabular-nums;color:var(--muted)}.unit{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:20px;padding:clamp(18px,4vw,34px);scroll-margin-top:12px}.unit h1{font-size:26px;line-height:1.3;margin:0 0 14px}.unit h2{font-size:20px;border-bottom:1px solid var(--line);padding-bottom:5px;margin:30px 0 12px}.unit h3{font-size:16px;margin:22px 0 10px}pre{background:var(--code);padding:15px;border-radius:8px;overflow:auto;line-height:1.6;position:relative}code{font-family:Consolas,monospace;font-size:.9em}p code,li code,td code{background:var(--code);padding:2px 4px;border-radius:4px}blockquote{border-left:3px solid var(--accent);padding:6px 13px;margin:12px 0;color:var(--muted);background:var(--soft)}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0 16px}summary{cursor:pointer;color:var(--accent);font-weight:650}input[type=search]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;margin-bottom:10px}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);padding:6px 9px;font:inherit;font-size:13px}.copy{float:right;margin:0 0 6px 12px}footer{color:var(--muted);text-align:center;padding:20px;font-size:13px}.hidden{display:none!important}@media(max-width:800px){.layout{display:block}aside{position:static;max-height:none;margin-bottom:16px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav a{font-size:13px}}@media(prefers-color-scheme:dark){:root{--bg:#101720;--panel:#17212d;--text:#e3eaf1;--muted:#a0b1c5;--line:#344355;--accent:#78d1e4;--soft:#1d3542;--code:#101925}}@media print{aside,button{display:none}.layout{display:block}.unit{break-before:page;border:0}body{background:white;color:black}}
+</style></head><body><header><h1>Linux 학습 노트</h1><p>2026.11.04 · 8개 단원 · 핵심 요약 · 확인 문제 42개 | Ubuntu 실습</p><p><a href="README.md">Markdown 목차</a> · <a href="#unit09">핵심 요약</a> · <a href="#unit10">종합 확인 문제</a></p></header><div class="layout"><aside><h2>학습 목차</h2><input id="search" type="search" placeholder="예: apt, SSH, TCP" aria-label="단원 검색"><div id="count" role="status"></div><nav><a href="#unit01"><span>01</span>리눅스 구조와 배포판</a><a href="#unit02"><span>02</span>패키지와 APT 명령</a><a href="#unit03"><span>03</span>저장소 · PPA · Third-party</a><a href="#unit04"><span>04</span>웹의 구조와 브라우저 렌더링</a><a href="#unit05"><span>05</span>Apache와 HTML 파일 실습</a><a href="#unit06"><span>06</span>TCP · IP · HTTP</a><a href="#unit07"><span>07</span>SSH · HTTPS · 대칭 키와 비대칭 키</a><a href="#unit08"><span>08</span>apt_pkg 오류 · cat · systemctl</a><a href="#unit09"><span>09</span>시험 직전 핵심 요약</a><a href="#unit10"><span>10</span>종합 확인 문제</a></nav></aside><main><section class="unit" id="unit01" data-title="리눅스 구조와 배포판"><h1>리눅스 구조와 배포판</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 2. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. 커널과 셸</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>구성</th>
+  <th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>사용자</td>
+  <td>명령을 입력한다.</td>
+</tr>
+<tr>
+  <td>셸(Shell)</td>
+  <td>명령을 해석하고 프로그램을 실행한다.</td>
+</tr>
+<tr>
+  <td>커널(Kernel)</td>
+  <td>CPU, 메모리, 장치 등 시스템 자원을 관리한다.</td>
+</tr>
+<tr>
+  <td>하드웨어</td>
+  <td>CPU, RAM, SSD 등 실제 장치</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">사용자 → 셸 · 프로그램 → 커널 → 하드웨어
+  명령 입력   해석·실행      자원 관리    실제 장치
+</code></pre>
+<p>셸과 프로그램은 시스템 호출 등을 이용해 커널 기능을 사용한다. 커널은 드라이버를 통해 장치를 제어한다. <strong>셸이 하드웨어를 직접 관리하는 것은 아니다.</strong></p>
+<h2>2. Linux와 배포판</h2>
+<p>엄밀하게 Linux는 커널의 이름이다. 배포판은 Linux 커널에 기본 프로그램, 패키지 관리 도구, 설치 도구 등을 묶어 사용할 수 있게 만든 운영체제 구성이다. Ubuntu는 Debian 계열이다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>Debian 계열</th>
+  <th>Red Hat 계열</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>대표 배포판</td>
+  <td>Debian, Ubuntu</td>
+  <td>RHEL, Fedora, Rocky Linux</td>
+</tr>
+<tr>
+  <td>패키지 파일 형식</td>
+  <td><code>.deb</code></td>
+  <td><code>.rpm</code></td>
+</tr>
+<tr>
+  <td>하위 관리 도구</td>
+  <td><code>dpkg</code></td>
+  <td><code>rpm</code></td>
+</tr>
+<tr>
+  <td>상위 관리 도구</td>
+  <td>APT (<code>apt</code>, <code>apt-get</code>)</td>
+  <td>DNF, YUM</td>
+</tr>
+<tr>
+  <td>Apache 패키지 이름 예</td>
+  <td><code>apache2</code></td>
+  <td><code>httpd</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>계열에 따라 설정 경로, 명령, 패키지 이름이 달라질 수 있다. DNF는 현대 Red Hat 계열에서 흔히 사용되며 YUM은 환경에 따라 DNF와 연결되기도 한다.</p>
+<blockquote>
+<p>핵심: <code>.deb</code>, <code>.rpm</code>은 명령어가 아니라 파일 형식이다.</p>
+</blockquote>
+<h2>확인 문제</h2>
+<h3>Q1. 커널과 셸의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p>커널은 자원과 장치를 관리하며, 셸은 사용자 명령을 해석하고 프로그램을 실행한다.</p>
+ </details>
+<h3>Q2. Ubuntu의 패키지 형식과 하위·상위 관리 도구는?</h3>
+<details><summary>정답 확인하기</summary><p><code>.deb</code>, <code>dpkg</code>, APT(<code>apt</code>, <code>apt-get</code>).</p>
+ </details>
+<h3>Q3. Linux 커널과 배포판은 같은 개념인가?</h3>
+<details><summary>정답 확인하기</summary><p>아니다. 배포판은 커널에 프로그램과 관리·설치 도구 등을 포함한 구성이다.</p>
+ </details>
+</section><section class="unit" id="unit02" data-title="패키지와 APT 명령"><h1>패키지와 APT 명령</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 3. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. 패키지 · 의존성 · 저장소</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>용어</th>
+  <th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>패키지(Package)</td>
+  <td>프로그램 파일과 버전·설치 정보 등을 묶은 배포 단위</td>
+</tr>
+<tr>
+  <td>의존성(Dependency)</td>
+  <td>프로그램을 작동시키는 데 함께 필요한 다른 패키지</td>
+</tr>
+<tr>
+  <td>저장소(Repository)</td>
+  <td>패키지 파일과 목록 정보를 제공하는 곳</td>
+</tr>
+<tr>
+  <td>APT</td>
+  <td>저장소 목록을 참고해 패키지를 검색하고 의존성을 계산하여 다운로드·설치하는 상위 도구</td>
+</tr>
+<tr>
+  <td>dpkg</td>
+  <td>로컬 <code>.deb</code> 설치·삭제와 설치 상태 관리를 담당하는 하위 도구</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>dpkg</code> 단독으로는 저장소에서 의존 패키지를 자동 다운로드하지 않는다.</p>
+<h2>2. 필수 명령어</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>명령어</th>
+  <th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>sudo apt update</code></td>
+  <td>등록된 저장소의 패키지 목록 갱신</td>
+</tr>
+<tr>
+  <td><code>sudo apt upgrade</code></td>
+  <td>설치된 패키지를 가능한 새 버전으로 업그레이드</td>
+</tr>
+<tr>
+  <td><code>apt list --installed</code></td>
+  <td>설치된 패키지 목록 확인</td>
+</tr>
+<tr>
+  <td><code>apt list --upgradable</code></td>
+  <td>업그레이드 가능한 패키지 확인</td>
+</tr>
+<tr>
+  <td><code>apt search apache2</code></td>
+  <td>이름·설명으로 패키지 검색</td>
+</tr>
+<tr>
+  <td><code>apt show apache2</code></td>
+  <td>버전·설명·의존성 등 정보 확인</td>
+</tr>
+<tr>
+  <td><code>sudo apt install apache2</code></td>
+  <td>Apache와 필요한 의존 패키지 설치</td>
+</tr>
+<tr>
+  <td><code>sudo apt remove apache2</code></td>
+  <td>패키지 제거, 패키지 관리 대상 설정 파일은 보통 유지</td>
+</tr>
+<tr>
+  <td><code>sudo apt purge apache2</code></td>
+  <td>패키지와 패키지 관리 대상 설정 파일 제거</td>
+</tr>
+<tr>
+  <td><code>sudo apt autoremove</code></td>
+  <td>자동 설치되었고 더 이상 필요하지 않은 의존 패키지 정리</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. 실습: Apache 설치</h2>
+<pre><code class="language-bash">sudo apt update
+sudo apt install apache2
+</code></pre>
+<p><code>update</code>는 메뉴판 갱신, <code>install</code>은 음식 주문에 비유할 수 있다. 로컬 <code>.deb</code>는 다음 형식으로 설치할 수 있다.</p>
+<pre><code class="language-bash">sudo apt install ./파일명.deb
+</code></pre>
+<blockquote>
+<p>주의: <code>remove</code>, <code>purge</code>가 홈 디렉터리의 모든 개인 자료를 삭제하는 것은 아니다. <code>autoremove</code>를 실행할 때는 제거 목록을 먼저 확인한다.</p>
+</blockquote>
+<h2>확인 문제</h2>
+<h3>Q1. apt update와 upgrade의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p><code>update</code>는 목록 갱신, <code>upgrade</code>는 설치된 패키지의 버전 업그레이드다.</p>
+ </details>
+<h3>Q2. dpkg 단독 설치와 APT 설치의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p>APT는 의존성을 계산하고 필요한 패키지를 다운로드할 수 있지만 dpkg 단독으로는 저장소에서 의존성을 자동 다운로드하지 않는다.</p>
+ </details>
+<h3>Q3. 설정 파일까지 제거하려면?</h3>
+<details><summary>정답 확인하기</summary><p><code>sudo apt purge 패키지명</code> — 패키지 관리 대상 설정 파일도 제거한다.</p>
+ </details>
+</section><section class="unit" id="unit03" data-title="저장소 · PPA · Third-party"><h1>저장소 · PPA · Third-party</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 4. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. 저장소 서버의 동작</h2>
+<p>운영자는 패키지 파일과 버전·의존성 목록을 서버에 게시한다. APT는 등록된 주소에서 목록을 갱신하고 패키지를 다운로드한다. 서명 검증은 등록된 키를 기준으로 출처와 변조 여부를 확인하는 데 쓰인다.</p>
+<p>공식 저장소는 배포판 프로젝트·운영 조직이 관리한다. Ubuntu는 Canonical과 커뮤니티가, Debian은 Debian 프로젝트가 관련 업무를 수행한다. 미러 서버는 다운로드를 분담한다. 모든 배포판이 회사 제품인 것은 아니다.</p>
+<h2>2. 공식 저장소와 외부 저장소</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>분류</th>
+  <th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>공식 저장소</td>
+  <td>배포판 측이 관리</td>
+</tr>
+<tr>
+  <td>Third-party</td>
+  <td>공식 기본 저장소 밖의 외부 제공 저장소</td>
+</tr>
+<tr>
+  <td>PPA (Personal Package Archive)</td>
+  <td>Launchpad가 호스팅하는 개인·팀 패키지 저장소 방식</td>
+</tr>
+<tr>
+  <td>업체 자체 저장소</td>
+  <td>업체가 자체 도메인 등을 통해 제공하는 외부 저장소</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">저장소
+├── Ubuntu 공식 저장소
+└── 외부 저장소 (Third-party)
+    ├── Launchpad PPA
+    └── 업체 자체 저장소 등
+</code></pre>
+<p>Launchpad는 소프트웨어 개발·협업·패키지 빌드와 배포 플랫폼이다. PPA는 보통 외부 저장소의 한 종류이며 모든 외부 저장소가 PPA인 것은 아니다.</p>
+<h2>3. 등록과 설치</h2>
+<p>아래는 형식을 보여주는 예시다. 실제 소유자·저장소명·패키지명으로 바꿔야 한다.</p>
+<pre><code class="language-bash">sudo add-apt-repository ppa:소유자/저장소명
+sudo apt update
+sudo apt install 패키지명
+</code></pre>
+<p>저장소 주소는 보통 <code>/etc/apt/sources.list</code> 또는 <code>/etc/apt/sources.list.d/</code> 아래 파일에 기록된다.</p>
+<blockquote>
+<p>주의: 외부 저장소를 추가하면 해당 출처도 설치 후보가 된다. 제공자의 신뢰성과 Ubuntu 버전 호환성을 확인한다.</p>
+</blockquote>
+<h2>확인 문제</h2>
+<h3>Q1. PPA와 Third-party는 동일한 개념인가?</h3>
+<details><summary>정답 확인하기</summary><p>아니다. Third-party는 외부 저장소라는 넓은 분류이고 PPA는 Launchpad의 특정 저장소 방식이다.</p>
+ </details>
+<h3>Q2. 저장소를 등록하면 프로그램이 바로 설치되는가?</h3>
+<details><summary>정답 확인하기</summary><p>아니다. 목록 갱신과 패키지 설치는 별도 단계다.</p>
+ </details>
+<h3>Q3. APT 저장소 주소는 주로 어디에 저장되는가?</h3>
+<details><summary>정답 확인하기</summary><p><code>/etc/apt/sources.list</code> 또는 <code>/etc/apt/sources.list.d/</code> 아래 파일이다.</p>
+ </details>
+</section><section class="unit" id="unit04" data-title="웹의 구조와 브라우저 렌더링"><h1>웹의 구조와 브라우저 렌더링</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 5. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. Internet · WWW · HTML · HTTP</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>개념</th>
+  <th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Internet</td>
+  <td>여러 네트워크를 연결한 전 세계 통신 기반</td>
+</tr>
+<tr>
+  <td>WWW (World Wide Web)</td>
+  <td>인터넷 위에서 웹 문서·자원을 연결하고 이용하는 서비스</td>
+</tr>
+<tr>
+  <td>HTML (HyperText Markup Language)</td>
+  <td>웹 문서의 구조·내용을 나타내는 마크업 언어</td>
+</tr>
+<tr>
+  <td>HTTP (HyperText Transfer Protocol)</td>
+  <td>웹 자원을 요청·응답하는 통신 규칙</td>
+</tr>
+<tr>
+  <td>URL</td>
+  <td>자원의 위치와 접근 방법을 나타내는 주소</td>
+</tr>
+<tr>
+  <td>URI</td>
+  <td>자원을 식별하는 표현. URL은 URI에 포함된다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>인터넷 전체가 웹인 것은 아니다. SSH와 이메일 등도 인터넷을 사용한다. HTML은 문서이고 HTTP는 문서 등을 주고받는 규칙이다.</p>
+<h2>2. Client / Server와 P2P</h2>
+<ul>
+<li>Client: 서비스를 요청하는 쪽 (예: 브라우저)</li>
+<li>Server: 요청에 응답하는 쪽 (예: Apache)</li>
+<li>P2P(Peer-to-Peer): 참여자가 자원을 서로 주고받으며 클라이언트와 서버 역할을 함께 수행할 수 있는 방식</li>
+</ul>
+<h2>3. 웹 서버와 브라우저의 역할</h2>
+<pre><code class="language-text">브라우저 ── HTTP 요청 ──→ Apache ── 파일 읽기 ──→ a.html
+브라우저 ←─ HTTP 응답 ── Apache
+    ↓
+HTML·CSS 해석 → 렌더링 → 화면 표시
+</code></pre>
+<p>웹 서버는 문맥에 따라 서버 컴퓨터 또는 요청을 처리하는 소프트웨어를 뜻한다. Apache HTTP Server와 Nginx는 웹 서버 소프트웨어다. 정적 HTML 실습에서는 서버가 파일 내용을 읽어 전달한다.</p>
+<p>렌더링은 HTML·CSS 등을 해석해 화면을 그리는 과정이다. JavaScript는 브라우저에서 실행되어 문서를 변경할 수 있다. 서버가 HTML을 미리 생성하는 경우에도 최종 화면을 그리는 주체는 브라우저다.</p>
+<h2>확인 문제</h2>
+<h3>Q1. WWW와 인터넷의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p>인터넷은 통신 기반이고 WWW는 그 위에서 웹 자원을 이용하는 서비스다.</p>
+ </details>
+<h3>Q2. HTML과 HTTP의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p>HTML은 웹 문서의 구조·내용을 나타내는 언어이고 HTTP는 요청·응답 규칙이다.</p>
+ </details>
+<h3>Q3. 정적 HTML 실습에서 실제 화면을 만드는 주체는?</h3>
+<details><summary>정답 확인하기</summary><p>브라우저. Apache는 요청을 받아 파일 내용을 전달한다.</p>
+ </details>
+</section><section class="unit" id="unit05" data-title="Apache와 HTML 파일 실습"><h1>Apache와 HTML 파일 실습</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 6. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. Ubuntu 웹 서버 준비</h2>
+<pre><code class="language-bash">sudo apt update
+sudo apt install apache2
+sudo systemctl start apache2
+systemctl status apache2
+</code></pre>
+<p>일반적인 Ubuntu Apache 기본 설정에서 웹 루트는 <code>/var/www/html/</code>이다. 실제 위치는 Apache의 <code>DocumentRoot</code> 설정에 따라 달라진다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>서버 파일</th>
+  <th>접속 URL 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>/var/www/html/a.html</code></td>
+  <td><code>http://localhost/a.html</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. cat과 리다이렉션</h2>
+<p>쓰기 권한이 있는 경우:</p>
+<pre><code class="language-bash">cd /var/www/html
+cat &gt; a.html
+Hello Linux!
+</code></pre>
+<p><code>Hello Linux!</code>를 입력하고 <strong>Ctrl+D</strong>를 눌러 입력을 끝낸다. <code>cat</code>은 입력을 출력하고 셸의 <code>&gt;</code>가 출력을 파일로 보낸다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>기호</th>
+  <th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>&gt;</code></td>
+  <td>파일에 출력 저장 (기존 내용 덮어쓰기)</td>
+</tr>
+<tr>
+  <td><code>&gt;&gt;</code></td>
+  <td>파일 끝에 출력 추가</td>
+</tr>
+</tbody>
+</table></div>
+<p>권한이 없다면 다음 명령으로 입력 후 Ctrl+D를 누른다.</p>
+<pre><code class="language-bash">sudo tee /var/www/html/a.html
+</code></pre>
+<p><code>sudo cat &gt; a.html</code>은 셸이 파일을 여는 권한까지 올리지 않으므로 실패할 수 있다. 예제는 실습 파일을 덮어쓸 수 있으니 기존 내용을 확인한다.</p>
+<h2>3. HTML 문서 예제</h2>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;리눅스 실습&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;안녕하세요!&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>서버가 <code>text/html</code>로 보내면 브라우저의 HTML 파서는 일부 태그가 생략되어도 <code>html</code>, <code>head</code>, <code>body</code> 구조를 구성한다. 따라서 일반 글자도 보일 수 있다.</p>
+<h2>4. localhost</h2>
+<p><code>localhost</code>는 접속하는 자기 자신을 의미한다. 보통 <code>127.0.0.1</code> 또는 <code>::1</code>로 연결된다. 다른 컴퓨터의 localhost는 그 컴퓨터 자신을 가리킨다. Windows와 WSL 사이의 접속은 포트 전달 설정의 영향을 받을 수 있다.</p>
+<h2>확인 문제</h2>
+<h3>Q1. cat &gt; a.html에서 &gt;의 역할은?</h3>
+<details><summary>정답 확인하기</summary><p>셸이 출력을 파일에 저장하며 기존 내용은 덮어쓴다. <code>&gt;&gt;</code>는 추가한다.</p>
+ </details>
+<h3>Q2. sudo cat &gt; a.html이 권한 오류를 낼 수 있는 이유는?</h3>
+<details><summary>정답 확인하기</summary><p>리다이렉션은 셸이 처리하므로 sudo cat만으로 셸의 파일 열기 권한이 상승하지 않는다. <code>sudo tee</code>를 사용할 수 있다.</p>
+ </details>
+<h3>Q3. 다른 컴퓨터에서 localhost를 입력하면 내 Apache에 접속하는가?</h3>
+<details><summary>정답 확인하기</summary><p>아니다. 입력한 컴퓨터 자신을 가리킨다.</p>
+ </details>
+</section><section class="unit" id="unit06" data-title="TCP · IP · HTTP"><h1>TCP · IP · HTTP</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 7. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. 프로토콜별 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>규칙</th>
+  <th>역할</th>
+  <th>기억할 말</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>IP (Internet Protocol)</td>
+  <td>IP 주소를 이용해 패킷을 목적지 방향으로 전달</td>
+  <td>어디로 보낼까?</td>
+</tr>
+<tr>
+  <td>TCP (Transmission Control Protocol)</td>
+  <td>연결을 맺고 순서 있는 신뢰성 있는 바이트 스트림 제공</td>
+  <td>빠짐없이 순서대로 전달</td>
+</tr>
+<tr>
+  <td>HTTP</td>
+  <td>메서드·경로·헤더·본문·상태코드로 웹 요청과 응답 표현</td>
+  <td>무엇을 요청하고 응답할까?</td>
+</tr>
+</tbody>
+</table></div>
+<p>IP는 도착·순서·중복 방지를 보장하지 않는 최선형 전달 방식이다. TCP는 순서 번호, ACK(수신 확인), 재전송을 사용하며 흐름 제어와 혼잡 제어도 수행한다. 모든 통신이 반드시 성공한다는 뜻은 아니다.</p>
+<h2>2. TCP 3-way handshake</h2>
+<pre><code class="language-text">클라이언트                     서버
+    ─────── SYN ─────────────→
+    ←────── SYN + ACK ────────
+    ─────── ACK ─────────────→
+            연결 성립 후 데이터 교환
+</code></pre>
+<h2>3. HTTP 요청과 응답 예시</h2>
+<pre><code class="language-http">GET /a.html HTTP/1.1
+Host: localhost
+
+</code></pre>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: text/html
+
+&lt;h1&gt;Hello&lt;/h1&gt;
+</code></pre>
+<p>원문과 같은 구조 설명용 예시이며, 완전한 실제 HTTP 교환 전체를 재현한 것은 아니다. 헤더와 본문은 빈 줄로 구분한다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>메서드 / 상태 코드</th>
+  <th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>GET</td>
+  <td>자원 조회</td>
+</tr>
+<tr>
+  <td>POST</td>
+  <td>데이터 제출 등</td>
+</tr>
+<tr>
+  <td>200</td>
+  <td>성공</td>
+</tr>
+<tr>
+  <td>404</td>
+  <td>자원을 찾지 못함</td>
+</tr>
+<tr>
+  <td>500</td>
+  <td>서버 내부 오류</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. IP 주소와 포트 번호</h2>
+<p>IP 주소는 통신 대상의 네트워크 주소이고 포트는 그 장치에서 통신할 서비스의 끝점을 구분한다. 같은 서버에서 SSH 22번과 HTTP 80번을 함께 사용할 수 있다.</p>
+<p>HTTP/1.1과 HTTP/2는 HTTP → TCP → IP 흐름으로 이해할 수 있다. HTTPS는 TLS 보안 계층을 사용한다. <strong>HTTP/3는 TCP 대신 UDP 기반 QUIC를 사용한다.</strong></p>
+<h2>확인 문제</h2>
+<h3>Q1. 데이터 누락 확인·재전송·순서 처리를 담당하는 프로토콜은?</h3>
+<details><summary>정답 확인하기</summary><p>TCP. IP 자체는 도착이나 순서를 보장하지 않는다.</p>
+ </details>
+<h3>Q2. TCP 연결 시작 순서를 작성하라.</h3>
+<details><summary>정답 확인하기</summary><p>SYN → SYN + ACK → ACK.</p>
+ </details>
+<h3>Q3. IP 주소와 포트의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p>IP는 통신 대상의 네트워크 주소, 포트는 서비스의 통신 끝점을 구분한다.</p>
+ </details>
+</section><section class="unit" id="unit07" data-title="SSH · HTTPS · 대칭 키와 비대칭 키"><h1>SSH · HTTPS · 대칭 키와 비대칭 키</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 8. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. SSH · HTTP · HTTPS 비교</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>항목</th>
+  <th>SSH</th>
+  <th>HTTP</th>
+  <th>HTTPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>주 용도</td>
+  <td>원격 로그인·서버 관리</td>
+  <td>웹 자원 요청·응답</td>
+  <td>암호화된 웹 요청·응답</td>
+</tr>
+<tr>
+  <td>기본 포트</td>
+  <td>22</td>
+  <td>80</td>
+  <td>443</td>
+</tr>
+<tr>
+  <td>통신 암호화</td>
+  <td>제공</td>
+  <td>자체 제공 안 함</td>
+  <td>TLS로 제공</td>
+</tr>
+<tr>
+  <td>접속 예</td>
+  <td><code>ssh user@서버주소</code></td>
+  <td><code>http://주소</code></td>
+  <td><code>https://주소</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>SSH는 Secure Shell의 약자다. SSH로 서버에 접속하여 파일을 수정하고 브라우저는 HTTP/HTTPS로 웹페이지를 열 수 있다. 기본 포트는 변경 가능하다.</p>
+<h2>2. 대칭 키와 비대칭 키</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>대칭 키</th>
+  <th>비대칭 키</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>키 구조</td>
+  <td>암호화·복호화에 같은 비밀 키</td>
+  <td>연결된 공개 키·개인 키 쌍</td>
+</tr>
+<tr>
+  <td>공개 여부</td>
+  <td>비밀 유지</td>
+  <td>공개 키 배포, 개인 키 비밀 유지</td>
+</tr>
+<tr>
+  <td>특징</td>
+  <td>대량 데이터 처리에 빠름</td>
+  <td>키 교환·인증·서명 등에 활용</td>
+</tr>
+<tr>
+  <td>중요 문제</td>
+  <td>상대에게 키를 안전하게 공유</td>
+  <td>공개 키가 진짜 상대의 것인지 확인</td>
+</tr>
+<tr>
+  <td>예</td>
+  <td>AES</td>
+  <td>RSA (암호화·서명에 활용 가능)</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">공개 키 암호화: 수신자의 공개 키 → 암호문 → 수신자의 개인 키로 복호화
+전자서명:       송신자의 개인 키 → 서명   → 송신자의 공개 키로 검증
+</code></pre>
+<p>모든 공개 키 알고리즘이 암호화를 지원하는 것은 아니다. 전자서명을 단순히 '개인 키로 암호화'라고 이해하면 부정확하다.</p>
+<h2>3. 실제 HTTPS와 SSH의 암호화 흐름</h2>
+<pre><code class="language-text">인증 · 키 교환 → 세션 키 마련 → 대칭 암호 통신
+</code></pre>
+<p>인증과 키 교환을 통해 상대를 확인하고 세션 키를 정한 뒤 실제 데이터는 빠른 대칭 암호로 보호한다. 현대 TLS에서는 보통 (EC)DHE 등을 통해 공유 비밀을 합의하고 인증서·서명으로 서버를 인증한다.</p>
+<p>SSH 공개 키 로그인은 서버에 등록된 공개 키로 사용자의 서명을 검증한다. 개인 키는 서버에 보내지 않는다. HTTPS에서 공개 키로 웹페이지 전체를 계속 암호화하는 것도 아니다.</p>
+<h2>확인 문제</h2>
+<h3>Q1. SSH, HTTP, HTTPS의 기본 포트는?</h3>
+<details><summary>정답 확인하기</summary><p>각각 22, 80, 443번이다.</p>
+ </details>
+<h3>Q2. 공개 키 암호화와 전자서명에서 사용하는 키는?</h3>
+<details><summary>정답 확인하기</summary><p>암호화는 수신자의 공개 키, 복호화는 수신자의 개인 키. 서명은 송신자의 개인 키, 검증은 송신자의 공개 키.</p>
+ </details>
+<h3>Q3. HTTPS와 SSH에서 실제 대량 데이터를 주로 보호하는 방식은?</h3>
+<details><summary>정답 확인하기</summary><p>인증·키 교환 이후 마련한 세션 키를 사용하는 대칭 암호다.</p>
+ </details>
+</section><section class="unit" id="unit08" data-title="apt_pkg 오류 · cat · systemctl"><h1>apt_pkg 오류 · cat · systemctl</h1>
+<blockquote>
+<p>출처: 11.04-Linux.pdf, p. 9. Ubuntu 실습 기준. 확인 문제는 원문을 바탕으로 새로 구성했다.</p>
+</blockquote>
+<h2>1. apt update 중 apt_pkg 오류</h2>
+<p>원문 실습 환경은 WSL Ubuntu 24.04이며 다음 오류가 발생했다.</p>
+<pre><code class="language-text">ModuleNotFoundError: No module named 'apt_pkg'
+</code></pre>
+<p>목록 읽기 이후 <code>cnf-update-db</code> / <code>command-not-found</code> 후처리에서 실패한 상황이다. 목록을 받아도 명령 전체가 정상 종료되었다고 볼 수는 없다.</p>
+<p><code>apt_pkg</code>는 APT 관련 Python 확장 모듈이다. <code>python3-apt</code> 누락·손상 또는 시스템 Python과 모듈 버전의 불일치 등이 원인 후보이며, 원문에서 언급된 Python 3.14.8만으로 확정할 수 없다.</p>
+<h3>점검 명령</h3>
+<pre><code class="language-bash">python3 --version
+/usr/bin/python3 --version
+readlink -f /usr/bin/python3
+ls /usr/lib/python3/dist-packages/apt_pkg*
+</code></pre>
+<p>셸의 Python과 시스템 Python이 같은지, 모듈 파일이 존재하는지 확인한다. 개발용 Python은 가상환경 등으로 분리하는 편이 좋다.</p>
+<h3>모듈 누락·손상일 때의 후보 조치</h3>
+<pre><code class="language-bash">sudo apt install --reinstall python3-apt
+sudo apt update
+</code></pre>
+<blockquote>
+<p>주의: 시스템 Python 경로를 임의의 최신 버전으로 변경하면 배포판 관리 도구가 깨질 수 있다. 재설치만으로 해결되지 않을 수 있으며 원문에서 해결 완료가 확인된 것은 아니다.</p>
+</blockquote>
+<h2>2. cat과 batcat</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>명령어</th>
+  <th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>cat a.html</code></td>
+  <td>파일 내용 출력</td>
+</tr>
+<tr>
+  <td><code>batcat a.html</code></td>
+  <td>구문 강조·줄 번호 등을 제공하는 파일 보기 도구</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ubuntu/Debian에서는 패키지명이 <code>bat</code>이어도 명령어가 <code>batcat</code>인 경우가 있다. 배포판에 따라 다르다.</p>
+<h2>3. systemctl로 Apache 서비스 관리</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>명령어</th>
+  <th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>sudo systemctl start apache2</code></td>
+  <td>지금 시작</td>
+</tr>
+<tr>
+  <td><code>sudo systemctl stop apache2</code></td>
+  <td>지금 중지</td>
+</tr>
+<tr>
+  <td><code>sudo systemctl restart apache2</code></td>
+  <td>중지 후 다시 실행</td>
+</tr>
+<tr>
+  <td><code>systemctl status apache2</code></td>
+  <td>현재 실행 상태 확인 (보통 sudo 불필요)</td>
+</tr>
+<tr>
+  <td><code>sudo systemctl enable apache2</code></td>
+  <td>부팅 시 자동 시작 설정</td>
+</tr>
+<tr>
+  <td><code>sudo systemctl enable --now apache2</code></td>
+  <td>자동 시작 설정과 지금 실행</td>
+</tr>
+</tbody>
+</table></div>
+<p>WSL에서는 systemd 활성화 여부에 따라 <code>systemctl</code> 사용 가능 여부가 달라진다.</p>
+<h2>확인 문제</h2>
+<h3>Q1. apt_pkg 오류가 나오면 Python 3.14.8 때문이라고 확정할 수 있는가?</h3>
+<details><summary>정답 확인하기</summary><p>아니다. 시스템 Python 경로·버전과 apt_pkg 파일 존재 여부 등을 점검해야 한다.</p>
+ </details>
+<h3>Q2. systemctl start와 enable의 차이는?</h3>
+<details><summary>정답 확인하기</summary><p>start는 지금 시작, enable은 부팅 시 자동 시작 설정이다.</p>
+ </details>
+<h3>Q3. Ubuntu에서 bat 패키지 설치 후 bat 명령이 안 된다면 확인할 명령은?</h3>
+<details><summary>정답 확인하기</summary><p><code>batcat</code>이다. 배포판에 따라 실행 명령이 다르다.</p>
+ </details>
+</section><section class="unit" id="unit09" data-title="시험 직전 핵심 요약"><h1>시험 직전 핵심 요약</h1>
+<blockquote>
+<p>11.04-Linux.pdf p. 1–9 기반 빠른 복습표.</p>
+</blockquote>
+<h2>1. 핵심 개념 비교</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>비교</th>
+  <th>핵심 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>커널 / 셸</td>
+  <td>자원·하드웨어 관리 / 명령 해석·프로그램 실행</td>
+</tr>
+<tr>
+  <td>Linux / 배포판</td>
+  <td>커널 / 커널과 도구를 묶은 운영체제 구성</td>
+</tr>
+<tr>
+  <td>Debian / Red Hat 계열</td>
+  <td><code>.deb</code>, dpkg, APT / <code>.rpm</code>, rpm, DNF·YUM</td>
+</tr>
+<tr>
+  <td>패키지 / 의존성 / 저장소</td>
+  <td>배포 단위 / 필요한 다른 패키지 / 파일과 목록 제공처</td>
+</tr>
+<tr>
+  <td>dpkg / APT</td>
+  <td>로컬 패키지 관리 / 저장소·의존성까지 처리</td>
+</tr>
+<tr>
+  <td>update / upgrade / install</td>
+  <td>목록 갱신 / 버전 업그레이드 / 설치</td>
+</tr>
+<tr>
+  <td>remove / purge</td>
+  <td>패키지 삭제 / 패키지 관리 대상 설정 파일도 삭제</td>
+</tr>
+<tr>
+  <td>PPA / Third-party</td>
+  <td>Launchpad 저장소 방식 / 외부 저장소라는 넓은 분류</td>
+</tr>
+<tr>
+  <td>Internet / WWW</td>
+  <td>통신 기반 / 웹 자원을 이용하는 서비스</td>
+</tr>
+<tr>
+  <td>HTML / HTTP</td>
+  <td>문서 구조 / 웹 통신 규칙</td>
+</tr>
+<tr>
+  <td>URI / URL</td>
+  <td>자원 식별 / 위치·접근 방법</td>
+</tr>
+<tr>
+  <td>웹 서버 / 브라우저</td>
+  <td>응답 전달 / 렌더링</td>
+</tr>
+<tr>
+  <td><code>&gt;</code> / <code>&gt;&gt;</code></td>
+  <td>덮어쓰기 / 추가</td>
+</tr>
+<tr>
+  <td>IP / TCP / HTTP</td>
+  <td>목적지 전달 / 신뢰성·순서 / 웹 요청·응답</td>
+</tr>
+<tr>
+  <td>IP 주소 / 포트</td>
+  <td>통신 대상 주소 / 통신 서비스 끝점</td>
+</tr>
+<tr>
+  <td>SSH / HTTP / HTTPS</td>
+  <td>원격 관리 22 / 웹 80 / TLS 웹 443</td>
+</tr>
+<tr>
+  <td>대칭 키 / 비대칭 키</td>
+  <td>같은 비밀 키 / 공개 키·개인 키 쌍</td>
+</tr>
+<tr>
+  <td>암호화 / 서명</td>
+  <td>기밀성 / 서명 검증을 통한 인증·무결성</td>
+</tr>
+<tr>
+  <td>start / enable</td>
+  <td>지금 시작 / 부팅 시 자동 시작</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. 흐름으로 암기</h2>
+<pre><code class="language-text">사용자 → 셸·프로그램 → 커널 → 하드웨어
+저장소 등록 → apt update → apt install
+브라우저 요청 → Apache 파일 전달 → 브라우저 렌더링
+TCP 연결: SYN → SYN+ACK → ACK
+인증·키 교환 → 세션 키 → 대칭 암호 통신
+</code></pre>
+<h2>3. 명령어 빠른 복습</h2>
+<pre><code class="language-bash"># 설치 목록·검색·상세 정보
+apt list --installed
+apt list --upgradable
+apt search apache2
+apt show apache2
+
+# 설치
+sudo apt update
+sudo apt install apache2
+
+# 서비스 상태 확인
+systemctl status apache2
+
+# 시스템 Python 점검
+python3 --version
+/usr/bin/python3 --version
+readlink -f /usr/bin/python3
+ls /usr/lib/python3/dist-packages/apt_pkg*
+</code></pre>
+<h2>4. 자주 틀리는 포인트</h2>
+<ul>
+<li><code>apt update</code>는 프로그램을 설치하지 않는다.</li>
+<li>모든 Third-party 저장소가 PPA인 것은 아니다.</li>
+<li><code>localhost</code>는 접속하는 장치 자신을 뜻한다.</li>
+<li>TCP와 IP의 역할을 혼동하지 않는다. HTTP/3는 UDP 기반 QUIC를 사용한다.</li>
+<li>SSH 로그인 시 개인 키를 서버에 보내지 않는다. 서명은 개인 키로 생성하고 공개 키로 검증한다.</li>
+<li>시스템 Python을 개발용 최신 Python으로 함부로 변경하지 않는다.</li>
+<li><code>enable</code>만 실행해도 서비스가 즉시 시작되는 것은 아니다.</li>
+</ul>
+</section><section class="unit" id="unit10" data-title="종합 확인 문제"><h1>종합 확인 문제</h1>
+<blockquote>
+<p>원문 기반 추가 문제: 객관식 12개 + 명령어·서술형 6개. 정답은 펼쳐 확인한다.</p>
+</blockquote>
+<h2>객관식</h2>
+<h3>Q1. 커널의 역할은 무엇인가?</h3>
+<ul>
+<li>① 명령어의 철자 검사</li>
+<li>② 시스템 자원과 장치 관리</li>
+<li>③ 웹 문서 렌더링</li>
+<li>④ 패키지 파일 형식 지정</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>②. CPU·메모리·장치 등을 관리한다.</p>
+ </details>
+<h3>Q2. Debian 계열 조합으로 올바른 것은?</h3>
+<ul>
+<li>① .rpm / rpm / DNF</li>
+<li>② .deb / rpm / APT</li>
+<li>③ .deb / dpkg / APT</li>
+<li>④ .rpm / dpkg / YUM</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>③. Ubuntu도 Debian 계열이다.</p>
+ </details>
+<h3>Q3. apt update의 역할은?</h3>
+<ul>
+<li>① 설치된 모든 프로그램 삭제</li>
+<li>② 패키지 목록 갱신</li>
+<li>③ 커널 설정 초기화</li>
+<li>④ Apache 즉시 시작</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>②. 목록을 갱신하며 설치하지 않는다.</p>
+ </details>
+<h3>Q4. PPA에 대한 설명으로 맞는 것은?</h3>
+<ul>
+<li>① 모든 외부 저장소는 PPA다</li>
+<li>② PPA는 패키지 파일 형식이다</li>
+<li>③ PPA는 Launchpad의 저장소 방식이다</li>
+<li>④ PPA 등록만으로 모든 패키지가 설치된다</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>③. PPA는 외부 저장소의 한 형태다.</p>
+ </details>
+<h3>Q5. 웹 화면을 최종적으로 그리는 주체는?</h3>
+<ul>
+<li>① IP</li>
+<li>② dpkg</li>
+<li>③ Apache</li>
+<li>④ 브라우저</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>④. HTML·CSS 등을 해석해 렌더링한다.</p>
+ </details>
+<h3>Q6. 기존 파일 내용을 보존하면서 뒤에 추가하는 기호는?</h3>
+<ul>
+<li>① &gt;</li>
+<li>② &gt;&gt;</li>
+<li>③ &lt;</li>
+<li>④ /</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>②. <code>&gt;&gt;</code>는 추가, <code>&gt;</code>는 덮어쓰기다.</p>
+ </details>
+<h3>Q7. TCP의 역할은?</h3>
+<ul>
+<li>① 웹 페이지 구조 정의</li>
+<li>② 패키지 설치</li>
+<li>③ 순서 있는 신뢰성 있는 바이트 스트림 제공</li>
+<li>④ IP 주소 대신 도메인 이름 발급</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>③. ACK와 재전송 등으로 누락·순서를 처리한다.</p>
+ </details>
+<h3>Q8. HTTP 상태 코드 404의 의미는?</h3>
+<ul>
+<li>① 성공</li>
+<li>② 서버 내부 오류</li>
+<li>③ 연결 암호화</li>
+<li>④ 자원을 찾지 못함</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>④. 200은 성공, 500은 서버 내부 오류다.</p>
+ </details>
+<h3>Q9. SSH의 기본 포트는?</h3>
+<ul>
+<li>① 22</li>
+<li>② 80</li>
+<li>③ 443</li>
+<li>④ 5000</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>①. 22번이다.</p>
+ </details>
+<h3>Q10. 전자서명 검증에 사용하는 키는?</h3>
+<ul>
+<li>① 수신자의 개인 키</li>
+<li>② 송신자의 공개 키</li>
+<li>③ 수신자의 공개 키</li>
+<li>④ 송신자의 개인 키</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>②. 송신자의 개인 키로 서명을 생성하고 공개 키로 검증한다.</p>
+ </details>
+<h3>Q11. HTTPS의 실제 데이터 보호 방식은?</h3>
+<ul>
+<li>① 항상 RSA로 웹페이지 전체를 암호화</li>
+<li>② 인증·키 교환 이후 대칭 암호를 이용</li>
+<li>③ 암호화 없이 IP만 사용</li>
+<li>④ 개인 키를 서버에 전송</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>②. 세션 키를 사용한 대칭 암호 통신이다.</p>
+ </details>
+<h3>Q12. 부팅 시 자동 시작과 즉시 실행을 함께 하는 명령은?</h3>
+<ul>
+<li>① systemctl status apache2</li>
+<li>② systemctl stop apache2</li>
+<li>③ systemctl enable --now apache2</li>
+<li>④ systemctl enable apache2</li>
+</ul>
+<details><summary>정답 확인하기</summary><p>③. 필요한 권한은 sudo로 확보한다.</p>
+ </details>
+<h2>명령어 · 서술형</h2>
+<h3>Q13. Apache 설치를 위한 두 명령을 순서대로 작성하라.</h3>
+<details><summary>정답 확인하기</summary><pre><code class="language-bash">sudo apt update
+sudo apt install apache2
+</code></pre>
+ </details>
+<h3>Q14. apt에서 Apache 버전과 의존성을 확인하는 명령은?</h3>
+<details><summary>정답 확인하기</summary><p><code>apt show apache2</code></p>
+ </details>
+<h3>Q15. 권한이 없는 웹 루트에 a.html을 입력으로 작성하는 방법은?</h3>
+<details><summary>정답 확인하기</summary><p><code>sudo tee /var/www/html/a.html</code> 실행 후 내용을 입력하고 Ctrl+D. 기존 파일을 덮어쓸 수 있으므로 확인한다.</p>
+ </details>
+<h3>Q16. TCP 3-way handshake를 순서대로 작성하라.</h3>
+<details><summary>정답 확인하기</summary><p>SYN → SYN + ACK → ACK.</p>
+ </details>
+<h3>Q17. apt_pkg 오류가 났을 때 시스템 Python을 확인하는 명령 두 가지를 작성하라.</h3>
+<details><summary>정답 확인하기</summary><p><code>/usr/bin/python3 --version</code>, <code>readlink -f /usr/bin/python3</code> 등. 원인 확정 전 시스템 Python 경로를 임의 변경하지 않는다.</p>
+ </details>
+<h3>Q18. Apache의 현재 실행 상태를 확인하는 명령은?</h3>
+<details><summary>정답 확인하기</summary><p><code>systemctl status apache2</code></p>
+ </details>
+</section></main></div><footer>11.04-Linux.pdf 기반 · 명령어는 실습 환경에서 확인하세요.</footer><script>const search=document.querySelector('#search'); const units=[...document.querySelectorAll('.unit')]; search.addEventListener('input',()=>{let q=search.value.trim().toLowerCase(); let n=0; units.forEach((u,i)=>{let match=u.textContent.toLowerCase().includes(q);u.classList.toggle('hidden',!match);document.querySelectorAll('nav a')[i].classList.toggle('hidden',!match);if(match)n++});document.querySelector('#count').textContent=q?`${n}개 단원 검색됨`:''});document.querySelectorAll('pre').forEach(pre=>{let b=document.createElement('button');b.textContent='복사';b.className='copy';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code').textContent);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택해 복사'}});pre.prepend(b)});</script></body></html>
