@@ -1,0 +1,379 @@
+{
+  "4f2e1db72800f0857dd3": [
+    "WHERE comm IS NULL",
+    "comm IS NULL",
+    "IS NULL"
+  ],
+  "57d7e48cd66d0087cd1c": [
+    "ORDER BY deptno ASC, sal DESC",
+    "ORDER BY deptno, sal DESC"
+  ],
+  "e9016e3487697439bd60": [
+    "정확히 한 문자",
+    "한 문자",
+    "1개 문자",
+    "문자 한 개",
+    "한 글자"
+  ],
+  "f557e81b9bb69ac0d976": [
+    "RAC"
+  ],
+  "29631a0d48893fbd9fdc": [
+    "12.9"
+  ],
+  "e79dc9c6fbb04908a0e0": [
+    "ADD_MONTHS(SYSDATE, 1)",
+    "ADD_MONTHS",
+    "ADD_MONTHS()"
+  ],
+  "1038d3ee5aa8f4cdd23c": [
+    "TO_CHAR",
+    "TO_CHAR()"
+  ],
+  "6868529c3d017159b336": [
+    "20"
+  ],
+  "7eba0efb5e09551778b6": [
+    "DECODE",
+    "DECODE()"
+  ],
+  "08f8914a59a24d3c6f60": [
+    "HAVING AVG(sal) >= 3000",
+    "HAVING AVG(sal)>=3000"
+  ],
+  "3815284788c42372791a": [
+    "LEFT OUTER JOIN",
+    "LEFT JOIN"
+  ],
+  "cddf99638f71bfb74e02": [
+    "12",
+    "12행"
+  ],
+  "8aff04ab67b2beec8f53": [
+    "SELF JOIN"
+  ],
+  "520cbbd83b08c7446bc4": [
+    "IN"
+  ],
+  "4b81874fb1e5df933ccd": [
+    "아니요",
+    "아니다",
+    "x"
+  ],
+  "76ef5a4c8648bcc89eea": [
+    "아니요",
+    "아니다",
+    "x",
+    "불가능"
+  ],
+  "22086579fe372229ee39": [
+    "Undo",
+    "Undo 데이터",
+    "UNDO DATA"
+  ],
+  "002b8cd1d6b0deffa2c0": [
+    "TRUNCATE TABLE",
+    "TRUNCATE"
+  ],
+  "1bbfdeed6b64e250dc0c": [
+    "MODIFY",
+    "ALTER TABLE MODIFY",
+    "ALTER TABLE ... MODIFY (...)"
+  ],
+  "d55c0c4ebcb8255c8713": [
+    "MODIFY",
+    "ALTER TABLE MODIFY",
+    "ALTER TABLE ... MODIFY"
+  ],
+  "f477afe37b825d111877": [
+    "ON DELETE CASCADE"
+  ],
+  "db628c0f5346c8d5d930": [
+    "아니요",
+    "아니다",
+    "x"
+  ],
+  "a640bed206f5b5daeaa9": [
+    "WITH READ ONLY"
+  ],
+  "e075d2bc606f47b397da": [
+    "삭제되지 않는다",
+    "유지된다",
+    "유지",
+    "삭제 안 됨"
+  ],
+  "8806f04f4db08dbca7c4": [
+    "22"
+  ],
+  "f98b855a296ad8ad4202": [
+    "아니다",
+    "아니요",
+    "false",
+    "x",
+    "실행되지 않는다",
+    "평가하지 않는다"
+  ],
+  "fc89f02c0bb0fbafc144": [
+    "평가한다",
+    "실행한다",
+    "평가됨",
+    "실행됨",
+    "o"
+  ],
+  "9b6f2679955f868b67e8": [
+    "B"
+  ],
+  "59adca1c7fe31f981e90": [
+    "3",
+    "3회",
+    "3번"
+  ],
+  "b06ce331293e6ff1f6e4": [
+    "do-while",
+    "do while",
+    "do-while문"
+  ],
+  "ae9e8296bf7f06f068c1": [
+    "메소드",
+    "메서드",
+    "method"
+  ],
+  "d0b1415a9b24bc9e71fc": [
+    "참조 변수",
+    "참조변수",
+    "reference variable"
+  ],
+  "a063739e1fa1519ec5af": [
+    "2개",
+    "두 개",
+    "서로 다른 객체 2개",
+    "서로 다른 객체 두 개"
+  ],
+  "06eba9c80ed218691620": [
+    "PascalCase",
+    "Pascal Case"
+  ],
+  "9702c4e99116d2ea4e1c": [
+    "불가능",
+    "불가능하다",
+    "아니다",
+    "x",
+    "아니요"
+  ],
+  "36bfe114bda60c131b14": [
+    "인자",
+    "인수",
+    "argument"
+  ],
+  "d379aa95b77d6d6b01e9": [
+    "현재 클래스 내부",
+    "클래스 내부",
+    "같은 클래스"
+  ],
+  "4930324a2705bbe44fa4": [
+    "그렇다",
+    "가능",
+    "가능하다",
+    "o",
+    "예"
+  ],
+  "10c48f2c04f418c3c8f8": [
+    "불가능",
+    "불가능하다",
+    "x",
+    "아니요"
+  ],
+  "3583681f8388a553ec83": [
+    "아니다",
+    "아니요",
+    "x",
+    "리턴형 없음",
+    "반환형 없음"
+  ],
+  "d63a52430a4d2fde5d33": [
+    "불가능",
+    "불가능하다",
+    "x",
+    "아니요"
+  ],
+  "d683262c3a792b6ec94f": [
+    "3"
+  ],
+  "b3b335f1aa6cb905d53c": [
+    "아니다",
+    "아니요",
+    "x",
+    "필요 없다",
+    "필수 아님"
+  ],
+  "f7ed2dc3fd1b6faf78c1": [
+    "불가능",
+    "불가능하다",
+    "x",
+    "아니요"
+  ],
+  "dab289f48814a8732c8b": [
+    "아니다",
+    "아니요",
+    "x",
+    "공유하지 않는다"
+  ],
+  "3dec4e917808385b4de9": [
+    "false"
+  ],
+  "0dcd649e125ebf191be3": [
+    "true"
+  ],
+  "f957a72a49fe7381aee2": [
+    "아니다",
+    "아니요",
+    "x",
+    "수정되지 않는다"
+  ],
+  "d798513904312b3c6cc5": [
+    "StringBuilder"
+  ],
+  "070b67a008c5b4645748": [
+    "현재 객체의 멤버 변수",
+    "멤버 변수",
+    "필드",
+    "인스턴스 변수"
+  ],
+  "178c38c69b1229f7d46f": [
+    "없다",
+    "불가능",
+    "x",
+    "아니요"
+  ],
+  "d1eb8d7d7f8995c420aa": [
+    "아니다",
+    "아니요",
+    "x",
+    "생성되지 않는다"
+  ],
+  "e4bc65819372bc749312": [
+    "7"
+  ],
+  "3c23a9c894a75e2895e8": [
+    "0"
+  ],
+  "ef0fd304e489eea51753": [
+    "2 4 6",
+    "2,4,6"
+  ],
+  "f37f1844098f219b888e": [
+    "6\n3.5",
+    "6 3.5",
+    "6,3.5"
+  ],
+  "6a08e8a62c932aa684de": [
+    "컴파일 오류",
+    "컴파일 에러",
+    "compile error"
+  ],
+  "af1198ec32b19aba7c92": [
+    "3"
+  ],
+  "a512d7cc31a7d8361cd3": [
+    "false\ntrue",
+    "false true",
+    "false,true"
+  ],
+  "930b78c39f3713b7a882": [
+    "AB"
+  ],
+  "2396861811a51f5d1752": [
+    "10"
+  ],
+  "09bcee994fd13e0371f2": [
+    "this.name = name;"
+  ],
+  "bbda58c2abe9c76eea0f": [
+    "컴파일 오류",
+    "컴파일 에러",
+    "compile error"
+  ],
+  "046a73ae7342f75f7093": [
+    "아니다",
+    "아니요",
+    "x"
+  ],
+  "38db6d1bf7d2dfdc8a83": [
+    "sudo apt purge 패키지명",
+    "apt purge 패키지명",
+    "apt purge",
+    "sudo apt purge"
+  ],
+  "1250a3ef76c6bcce5fee": [
+    "아니다",
+    "아니요",
+    "x"
+  ],
+  "5e31da9f6cdaeb77fa35": [
+    "아니다",
+    "아니요",
+    "x"
+  ],
+  "f4ed060c507d7eac307e": [
+    "/etc/apt/sources.list",
+    "/etc/apt/sources.list.d/",
+    "/etc/apt/sources.list.d"
+  ],
+  "ee81de2956097c280dca": [
+    "브라우저",
+    "웹 브라우저",
+    "browser"
+  ],
+  "f33880575f4ec36480d0": [
+    "아니다",
+    "아니요",
+    "x"
+  ],
+  "34be4dda230bce5c5e62": [
+    "TCP"
+  ],
+  "d7d1eca9b9de3fc350de": [
+    "SYN → SYN + ACK → ACK",
+    "SYN SYN+ACK ACK",
+    "SYN, SYN+ACK, ACK"
+  ],
+  "4f31aae2bdb7076aab79": [
+    "22 80 443",
+    "22,80,443",
+    "22/80/443"
+  ],
+  "3b0bbdac8dfc560d927f": [
+    "대칭 암호",
+    "대칭키",
+    "대칭 키 암호화",
+    "대칭키 암호화"
+  ],
+  "bfab7ece085555f3e3ac": [
+    "아니다",
+    "아니요",
+    "x",
+    "확정할 수 없다"
+  ],
+  "7b09549357abf78d2b47": [
+    "batcat"
+  ],
+  "ef03f5753b60b276d2a5": [
+    "sudo apt update\nsudo apt install apache2",
+    "apt update\napt install apache2"
+  ],
+  "bbdd3c22f80bd7fbf7d9": [
+    "apt show apache2"
+  ],
+  "5ff8f52284663869e35f": [
+    "sudo tee /var/www/html/a.html"
+  ],
+  "9407773cc41c96cbfa35": [
+    "SYN → SYN + ACK → ACK",
+    "SYN SYN+ACK ACK",
+    "SYN, SYN+ACK, ACK"
+  ],
+  "16206bcc83609ffb5cb0": [
+    "systemctl status apache2",
+    "sudo systemctl status apache2"
+  ]
+}

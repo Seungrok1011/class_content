@@ -39,6 +39,7 @@
 
 <!-- [새 기능] 원래 CSS를 변경하지 않는 독립 스타일 -->
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/study.css">
 </head>
 <body>
 <!-- 외부 아이콘 라이브러리 없이 사용하는 SVG 아이콘 -->
@@ -230,6 +231,7 @@
 <a class="side-link" data-nav-link="" href="#weatherSection">
  <span class="nav-emoji" aria-hidden="true">☀</span><span>Weather</span>
 </a>
+<a class="side-link" data-nav-link="" href="#studyReview"><svg class="icon"><use href="#i-code"></use></svg><span>Study &amp; Review</span></a>
 <a class="side-link" href="quiz.html">
  <span class="nav-emoji" aria-hidden="true">あ</span><span>N2 Quiz</span>
 </a>
@@ -747,6 +749,13 @@
 <!--
  프로젝트/기술 섹션: About Me는 이미 위에 옮겼으므로 여기에는 나머지 소개 카드 배치
 -->
+<!-- Study & Review: generated Markdown catalog; existing sections are unchanged. -->
+<section id="studyReview" class="study-home" aria-labelledby="studyHomeTitle">
+ <div class="section-heading-row lower-heading"><div><div class="section-kicker">LEARNING LIBRARY</div><h2 id="studyHomeTitle">Study &amp; Review</h2><p>수업 기록을 한곳에서 읽고, 퀴즈로 복습하세요.</p></div><a class="study-btn primary" href="review.html">학습 공간 열기 ↗</a></div>
+ <div id="studyHomeCards" class="study-subject-grid" aria-live="polite"></div>
+ <div class="panel study-home-list"><div class="study-row"><h3>복습 자료</h3><a class="study-text-link" href="review.html?mode=quiz">통합 퀴즈 풀기 →</a></div><label class="study-search"><span>검색</span><input id="studyHomeSearch" type="search" placeholder="과목, 단원, 학습 내용 검색"></label><div id="studyHomeNotes" class="study-note-list"></div><p id="studyHomeStatus" class="study-muted" role="status"></p></div>
+</section>
+
 <div class="section-heading-row lower-heading" id="projects">
 <div>
 <div class="section-kicker" data-i18n="GET TO KNOW ME">
@@ -1049,5 +1058,7 @@
 
 <!-- [새 기능] 기존 scripts.js, firebase.js를 유지하고 추가 실행 -->
 <script defer src="js/dashboard.js"></script>
+<script defer src="data/study-data.js"></script>
+<script defer src="js/study-home.js"></script>
 </body>
 </html>

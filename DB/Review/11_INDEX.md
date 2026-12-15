@@ -1,83 +1,60 @@
-# 제약조건 (Constraints)
+# 인덱스 (INDEX)
 
-[← 전체 목차](README.md) · [이전 단원](09_DDL.md) · [다음 단원](11_INDEX.md)
+[← 전체 목차](README.md) · [이전 단원](10_제약조건.md) · [다음 단원](12_VIEW.md)
 
-> 출처: DB 명령어 정리.pdf, p. 15–17. Oracle SQL 기준. 예제는 학습용으로 추가했다.
+> 출처: DB 명령어 정리.pdf, p. 18. Oracle SQL 기준. 예제는 학습용으로 추가했다.
 
-## 1. 개념과 종류
-잘못된 데이터 입력과 참조 관계 훼손을 방지하는 무결성 규칙이다.
-| 제약조건 | 의미 | NULL |
-|---|---|---|
-| NOT NULL | 필수 입력 | 불허 |
-| UNIQUE | 중복 방지 | 허용(단일 열 기준) |
-| PRIMARY KEY | 행 고유 식별, 테이블당 하나 | 불허 |
-| FOREIGN KEY | 부모 PK 또는 UNIQUE 참조 | 별도 NOT NULL 없으면 허용 |
-| CHECK | 조건 충족 여부 검사 | 조건이 UNKNOWN이면 허용될 수 있음 |
+## 1. 개념
+행 위치(ROWID) 등을 이용해 데이터 검색 비용을 줄이기 위한 독립적인 스키마 객체다. 데이터 변경 시 인덱스도 함께 유지된다.
 
-기본키는 여러 열을 묶어 구성할 수 있다. 이름을 생략하면 Oracle이 SYS_Cn 형식의 이름 등을 생성한다. NOT NULL은 열 레벨에서만 선언한다. 복합키는 테이블 레벨로 선언한다.
-
-## 2. 생성 예시
+## 2. 생성 및 제거
 ```sql
-CREATE TABLE study_member (
-    member_id NUMBER PRIMARY KEY,
-    email VARCHAR2(100) UNIQUE,
-    name VARCHAR2(40) NOT NULL,
-    point NUMBER DEFAULT 0 CHECK (point >= 0)
-);
-CREATE TABLE study_order (
-    order_id NUMBER,
-    member_id NUMBER,
-    CONSTRAINT study_order_pk PRIMARY KEY (order_id),
-    CONSTRAINT study_order_fk FOREIGN KEY (member_id)
-        REFERENCES study_member(member_id) ON DELETE CASCADE
-);
+CREATE INDEX study_emp_dept_ix ON study_emp (deptno);
+CREATE INDEX study_emp_name_sal_ix ON study_emp (ename, sal);
+DROP INDEX study_emp_dept_ix;
 ```
-- FOREIGN KEY: 부모에 존재하는 값 또는 NULL을 허용한다(다른 제약조건이 없다면).
-- `ON DELETE CASCADE`: 부모 행 삭제 시 자식 행도 삭제.
-- `ON DELETE SET NULL`: 부모 행 삭제 시 자식 외래키를 NULL로 변경.
-- PK/UNIQUE는 보통 인덱스를 이용해 강제된다. 이미 사용 가능한 인덱스가 있으면 재사용할 수 있다.
+PK/UNIQUE 제약조건에 필요한 인덱스가 자동 생성되거나 기존 인덱스를 활용할 수 있다. 제약조건을 강제하는 인덱스는 단독 제거가 제한될 수 있다.
 
-## 3. 추가·삭제·비활성화·활성화
-```sql
-ALTER TABLE study_member ADD CONSTRAINT study_point_ck CHECK (point >= 0);
-ALTER TABLE study_member MODIFY (name NOT NULL);
-ALTER TABLE study_member DISABLE CONSTRAINT study_point_ck;
-ALTER TABLE study_member ENABLE CONSTRAINT study_point_ck;
-ALTER TABLE study_member DROP CONSTRAINT study_point_ck;
-SELECT constraint_name, constraint_type, status
-FROM user_constraints WHERE table_name = 'STUDY_MEMBER';
-```
-참조 중인 기본키 제약조건 삭제 시 `ALTER TABLE study_member DROP PRIMARY KEY CASCADE`를 사용할 수 있으나 연결 제약조건도 제거되므로 주의한다. 비활성화된 조건을 다시 켤 때 기존 데이터가 위반하면 실패할 수 있다.
+## 3. 인덱스의 장단점
+| 유리할 수 있는 경우 | 불리할 수 있는 경우 |
+|---|---|
+| WHERE, JOIN에서 자주 쓰는 열 | 매우 작은 테이블 |
+| 선택도가 높은 조건 | 대부분의 행을 읽는 조회 |
+| 다양한 값이 있는 열 | INSERT, UPDATE, DELETE가 매우 잦은 테이블 |
+
+원문의 2~4%는 학습용 경험칙이며 절대적인 기준은 아니다. 실행계획, 테이블 크기, 통계, 데이터 분포 등에 따라 달라진다.
+
+> 보충 정정: 일반 Oracle B-tree 인덱스는 인덱스 키 열이 모두 NULL인 행을 저장하지 않는 것이 일반적이다. 인덱스 유형에 따라 달라지므로 NULL이 많다는 이유만으로 생성 여부를 결정하지 않는다.
 
 ## 확인 문제
 
-### Q01. UNIQUE와 PRIMARY KEY의 NULL 허용 차이는?
+### Q01. 인덱스의 주된 목적은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-UNIQUE는 단일 열에서 NULL 허용, PK는 NULL 불허.
+검색 비용과 디스크 I/O를 줄이는 것.
 
 </details>
 
-### Q02. NOT NULL을 기존 열에 추가할 때 사용하는 절은?
+### Q02. 인덱스가 많을 때 DML 비용은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-ALTER TABLE ... MODIFY
+인덱스도 유지해야 하므로 증가할 수 있다.
 
 </details>
 
-### Q03. 부모를 삭제할 때 자식 행까지 자동 삭제하는 옵션은?
+### Q03. 복합 인덱스를 생성하는 문법은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-ON DELETE CASCADE
+`CREATE INDEX 이름 ON 테이블 (열1, 열2);`
 
 </details>
 
 ---
 
-[← 이전 단원](09_DDL.md) · [전체 목차](README.md) · [다음 단원 →](11_INDEX.md)
+[← 이전 단원](10_제약조건.md) · [전체 목차](README.md) · [다음 단원 →](12_VIEW.md)

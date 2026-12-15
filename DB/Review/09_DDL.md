@@ -1,77 +1,110 @@
-# 트랜잭션 · COMMIT · ROLLBACK · Lock
+# DDL — CREATE · ALTER · TRUNCATE · DROP
 
-[← 전체 목차](README.md) · [이전 단원](07_DML.md) · [다음 단원](09_DDL.md)
+[← 전체 목차](README.md) · [이전 단원](08_트랜잭션.md) · [다음 단원](10_제약조건.md)
 
-> 출처: DB 명령어 정리.pdf, p. 10–11. Oracle SQL 기준. 예제는 학습용으로 추가했다.
+> 출처: DB 명령어 정리.pdf, p. 12–14. Oracle SQL 기준. 예제는 학습용으로 추가했다.
 
-## 1. 트랜잭션
-논리적으로 관련된 데이터베이스 작업을 하나의 단위로 묶어 일관성을 유지한다.
-| 명령 | 역할 |
+## 1. CREATE TABLE
+```sql
+CREATE TABLE study_dept (
+    deptno NUMBER(4) PRIMARY KEY,
+    dname  VARCHAR2(40) NOT NULL
+);
+CREATE TABLE study_emp (
+    empno  NUMBER(6) PRIMARY KEY,
+    ename  VARCHAR2(40) NOT NULL,
+    sal    NUMBER(10,2) DEFAULT 0,
+    deptno NUMBER(4) REFERENCES study_dept(deptno)
+);
+```
+- CREATE TABLE 권한 및 테이블스페이스 저장 영역·할당량이 필요하다.
+- 일반적인 따옴표 없는 객체 이름은 문자로 시작하고 영문자, 숫자, `_`, `$`, `#` 등을 사용하며 예약어를 피한다. 대소문자를 구분하지 않고 내부적으로 대문자 취급한다.
+- 원문은 이름 길이 30바이트 기준으로 설명한다. Oracle 버전·COMPATIBLE에 따라 한도가 다르다.
+
+### 데이터 타입
+| 타입 | 역할 |
 |---|---|
-| `COMMIT` | 현재 변경 확정, 저장점 제거, 잠금 해제 |
-| `ROLLBACK` | 확정 전 변경 취소, 잠금 해제 |
-| `SAVEPOINT` | 중간 저장점 지정 |
-| `ROLLBACK TO` | 지정한 저장점까지 되돌리기 |
+| `NUMBER(p,s)` | 정밀도 p, 소수점 스케일 s |
+| `CHAR(n)` | 고정 길이 문자열 |
+| `VARCHAR2(n)` | 가변 길이 문자열 |
+| `DATE` | 날짜와 초 단위 시간 |
+| `TIMESTAMP` | 소수 초까지 시간 |
+| `INTERVAL YEAR TO MONTH` | 연·월 기간 |
+| `INTERVAL DAY TO SECOND` | 일·시·분·초 기간 |
+| `LONG`, `CLOB` | 대용량 문자 (LONG은 레거시) |
+| `RAW`, `LONG RAW`, `BLOB`, `BFILE` | 이진 데이터 및 외부 파일 참조 |
+| `ROWID` | 행 위치를 나타내는 식별자(의사 열) |
+
+원문 크기 기준(CHAR 2000바이트, VARCHAR2 4000바이트 등)은 일반 설정의 설명이며 LOB 한도 및 VARCHAR2 확장 설정은 환경에 따라 다르다.
+
+## 2. CTAS (구조·데이터 복사)
+```sql
+CREATE TABLE study_emp_copy AS SELECT * FROM study_emp;
+```
+WHERE 1=2를 추가하면 행을 복사하지 않는다. CTAS가 원본의 모든 제약조건·기본값을 그대로 복제하는 것은 아니다.
+
+## 3. ALTER TABLE
+```sql
+ALTER TABLE study_emp ADD (email VARCHAR2(100));
+ALTER TABLE study_emp MODIFY (ename VARCHAR2(60));
+ALTER TABLE study_emp DROP COLUMN email;
+```
+열 추가 시 기본값을 지정하지 않으면 기존 행 값은 보통 NULL이다. 열의 크기 축소·타입 변경에는 기존 데이터에 따른 제한이 있다. DEFAULT 변경은 일반적으로 이후 입력에 적용된다. 열 삭제는 DDL이며 일반 ROLLBACK으로 되돌릴 수 없다.
+
+## 4. DELETE · TRUNCATE · DROP 비교
+| 구분 | DELETE | TRUNCATE | DROP |
+|---|---|---|---|
+| 분류 | DML | DDL | DDL |
+| 삭제 대상 | 조건 행 또는 전체 행 | 전체 행 | 테이블 자체 |
+| WHERE | 가능 | 불가 | 불가 |
+| 구조 유지 | O | O | X |
+| 일반 ROLLBACK | 커밋 전 가능 | 불가 | 불가 |
 
 ```sql
-UPDATE study_emp SET sal = sal + 100 WHERE empno = 1001;
-SAVEPOINT after_raise;
-UPDATE study_emp SET sal = sal + 200 WHERE empno = 1002;
-ROLLBACK TO after_raise;
-COMMIT;
+-- 실습 복사본에서만 실행
+TRUNCATE TABLE study_emp_copy;
+DROP TABLE study_emp_copy;
 ```
-SAVEPOINT 예시는 원문 개념에 덧붙인 실습 예시다. COMMIT 후 일반 ROLLBACK으로 확정된 변경을 되돌릴 수 없다.
+TRUNCATE는 저장 공간을 해제하는 옵션이 있으며 기본 동작도 객체·옵션에 따라 차이가 있다. DROP은 관련 인덱스도 제거하며 의존 뷰나 동의어는 무효 상태가 될 수 있다. 참조 제약이 있으면 `CASCADE CONSTRAINTS`가 필요할 수 있다.
 
-## 2. 자동 종료
-- Oracle의 DDL은 실행 전 암시적 COMMIT이 발생할 수 있고 성공한 DDL 뒤에도 COMMIT이 발생한다. GRANT·REVOKE 등의 권한 관리 문장도 트랜잭션 경계에 주의한다.
-- 정상 종료 시 커밋 여부는 클라이언트 설정·종료 방식에 따라 달라질 수 있다. 직접 COMMIT 또는 ROLLBACK을 실행하는 습관이 안전하다.
-- 세션 비정상 종료 또는 장애 시 미확정 트랜잭션은 롤백된다(서버가 세션 종료를 감지하는 시점 등 영향).
-
-## 3. 변경 전후 상태
-| 시점 | 내 세션 | 다른 세션 |
-|---|---|---|
-| COMMIT 전 | 변경 결과 확인 가능 | 일반 조회는 기존 커밋 데이터, 동일 행 변경은 대기 가능 |
-| COMMIT 후 | 변경 확정 | 이후 조회에서 변경 확인 가능(격리 수준 등에 따름) |
-| ROLLBACK 후 | 미확정 변경 취소 | 관련 잠금 해제 |
-
-## 4. 읽기 일관성과 잠금
-- 일반 SELECT는 Undo 정보를 이용해 일관된 데이터 모습을 읽는다. 일반적인 조회와 DML은 서로 직접 차단하지 않는다.
-- DML은 변경 행에 대한 잠금과 테이블 수준의 DML 잠금(TM)을 사용한다. 같은 행을 수정하려는 다른 트랜잭션은 대기할 수 있다.
-- 배타적 잠금: 변경 충돌을 방지. 공유 잠금: 호환되는 접근을 허용.
-- 일반 SELECT는 변경을 막는 행 잠금을 획득하지 않는다. `SELECT FOR UPDATE`는 예외다.
-- DDL은 객체 정의 보호를 위한 잠금을 사용한다.
-
-> 보충: 원문의 '테이블 전체 공유 잠금'은 단순화된 설명이다. Oracle의 TM 잠금 모드는 수행 작업에 따라 달라진다.
+## 5. 휴지통 (RECYCLEBIN)
+```sql
+SELECT * FROM recyclebin;
+FLASHBACK TABLE study_emp_copy TO BEFORE DROP;
+-- 영구 삭제 (복구 불가)
+-- DROP TABLE study_emp_copy PURGE;
+```
+휴지통이 활성화되어 있고 복구 가능한 객체가 남아 있을 때 FLASHBACK으로 복구할 수 있다. PURGE는 휴지통을 거치지 않는다. SQL*Plus 계열에서는 `SHOW RECYCLEBIN`도 사용한다.
 
 ## 확인 문제
 
-### Q01. COMMIT 후 일반 ROLLBACK으로 변경을 취소할 수 있는가?
+### Q01. 테이블 구조를 유지하고 전체 행을 DDL로 삭제하는 명령은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-아니요.
+TRUNCATE TABLE
 
 </details>
 
-### Q02. 다른 사용자가 수정 중인 데이터를 일반 SELECT로 읽을 때 일관성을 위해 활용하는 정보는?
+### Q02. 열의 크기를 변경하는 구문은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-Undo 데이터.
+`ALTER TABLE ... MODIFY (...)`
 
 </details>
 
-### Q03. DDL 실행이 미확정 DML에 미치는 영향은?
+### Q03. DROP 이후 휴지통에 남은 테이블을 복구하는 문장은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-암시적 COMMIT에 의해 기존 변경이 확정될 수 있다.
+`FLASHBACK TABLE 테이블명 TO BEFORE DROP;`
 
 </details>
 
 ---
 
-[← 이전 단원](07_DML.md) · [전체 목차](README.md) · [다음 단원 →](09_DDL.md)
+[← 이전 단원](08_트랜잭션.md) · [전체 목차](README.md) · [다음 단원 →](10_제약조건.md)

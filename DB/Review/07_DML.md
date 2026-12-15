@@ -1,79 +1,77 @@
-# 서브쿼리 (Subquery)
+# DML — INSERT · UPDATE · DELETE
 
-[← 전체 목차](README.md) · [이전 단원](05_JOIN.md) · [다음 단원](07_DML.md)
+[← 전체 목차](README.md) · [이전 단원](06_서브쿼리.md) · [다음 단원](08_트랜잭션.md)
 
-> 출처: DB 명령어 정리.pdf, p. 7. Oracle SQL 기준. 예제는 학습용으로 추가했다.
+> 출처: DB 명령어 정리.pdf, p. 8–9. Oracle SQL 기준. 예제는 학습용으로 추가했다.
 
-## 1. 개념
-메인 쿼리 안에 포함되는 SELECT 문이며 괄호로 구분한다.
+DML은 테이블 안의 데이터를 조작하는 명령어다.
 
-## 2. 단일행 서브쿼리
+## 1. INSERT (삽입)
 ```sql
-SELECT ename, sal
-FROM emp
-WHERE sal > (SELECT AVG(sal) FROM emp);
+INSERT INTO study_emp (empno, ename, sal, deptno)
+VALUES (1001, 'KIM', 2500, 10);
 ```
-한 행 이하의 결과를 비교할 때 `=`, `>`, `<` 등의 단일행 연산자를 사용한다. 결과가 여러 행이면 오류가 발생할 수 있다. NULL과의 일반 비교는 참이 되지 않는다.
-
-## 3. 다중행 서브쿼리
-| 연산자 | 의미 |
-|---|---|
-| `IN` | 결과 목록 중 하나와 일치 |
-| `NOT IN` | 결과 목록에 속하지 않음 |
-| `> ANY` | 하나 이상의 값보다 큼 |
-| `> ALL` | 모든 값보다 큼 |
+- 열과 값의 순서, 개수, 타입을 일치시킨다. 열 목록을 생략하면 테이블 열 순서에 맞춘다.
+- 생략한 열은 DEFAULT가 있으면 기본값, 없으면 NULL이 적용된다(제약조건 충족 필요). 명시적 NULL은 따옴표 없이 작성한다.
+- `SYSDATE`, `TO_DATE('02 03, 1999','MM DD, YYYY')`로 날짜를 입력할 수 있다.
+- 2026년 기준 YY의 99는 2099년, RR의 99는 1999년으로 해석된다. 가능하면 4자리 연도를 명시한다.
+- 기본키나 고유키 중복에 주의한다.
 
 ```sql
-SELECT ename FROM emp
-WHERE deptno IN (SELECT deptno FROM dept WHERE loc = 'DALLAS');
-
-SELECT ename, sal FROM emp
-WHERE sal > ALL (SELECT sal FROM emp WHERE deptno = 30);
+-- 뼈대만 복사: 제약조건 전체가 복사되는 것은 아님
+CREATE TABLE study_emp_copy AS SELECT * FROM study_emp WHERE 1 = 2;
+-- 여러 행 복사
+INSERT INTO study_emp_copy (empno, ename, sal, deptno)
+SELECT empno, ename, sal, deptno FROM study_emp WHERE deptno = 10;
 ```
-NULL이 없는 비어 있지 않은 집합에서 `> ANY`는 최솟값 초과, `> ALL`은 최댓값 초과와 같다.
-> 보충 정정: IN이 NULL 문제를 항상 해결하는 것은 아니다. 특히 NOT IN의 목록에 NULL이 포함될 때 결과가 예상과 달라질 수 있다.
+원문의 한 번에 한 행 추가 설명은 기본 단일 `VALUES` 구문에 해당한다. INSERT ... SELECT는 여러 행을 추가할 수 있다.
 
-## 4. 상호연관 서브쿼리
+## 2. UPDATE (수정)
 ```sql
-SELECT e.ename, e.sal, e.deptno
-FROM emp e
-WHERE e.sal > (
-    SELECT AVG(sal)
-    FROM emp
-    WHERE deptno = e.deptno
-);
+UPDATE study_emp
+SET sal = 3000, deptno = 20
+WHERE empno = 1001;
 ```
-메인 쿼리의 현재 행 값을 서브쿼리에서 참조한다. 위 예시는 자신의 부서 평균보다 급여가 높은 사원을 찾는다. 실제 실행 방식은 옵티마이저가 정할 수 있다.
+SET에서 수정 열과 값을 쉼표로 구분한다. WHERE 생략 시 모든 행을 수정한다. 외래키가 부모의 존재하지 않는 값을 참조하면 제약조건 위반이다.
+
+## 3. DELETE (삭제)
+```sql
+DELETE FROM study_emp WHERE empno = 1001;
+```
+WHERE를 생략하면 전체 행을 지우지만 테이블 구조는 남는다. 조건에 맞는 행이 없으면 0행이 삭제된다. 자식이 참조하는 부모 키를 삭제할 때 외래키 옵션에 주의한다.
+
+> [!WARNING]
+> UPDATE·DELETE는 먼저 같은 WHERE 조건으로 SELECT하여 대상 행을 확인하고, 실습용 테이블에서 실행한다.
 
 ## 확인 문제
 
-### Q01. 여러 행을 반환하는 서브쿼리와 일치 비교하는 연산자는?
+### Q01. UPDATE에서 WHERE를 생략하면?
 
 <details>
 <summary>정답 확인하기</summary>
 
-IN
+전체 행을 수정한다.
 
 </details>
 
-### Q02. NULL이 없는 비어 있지 않은 결과에서 `> ALL`의 의미는?
+### Q02. 다른 테이블의 여러 행을 복사하는 INSERT 방식은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-모든 값보다 큼, 즉 최댓값보다 큼.
+`INSERT INTO ... SELECT ...`
 
 </details>
 
-### Q03. 상호연관 서브쿼리의 특징은?
+### Q03. DELETE가 테이블 구조도 삭제하는가?
 
 <details>
 <summary>정답 확인하기</summary>
 
-메인 쿼리의 열을 서브쿼리에서 참조한다.
+아니요. 행만 삭제한다.
 
 </details>
 
 ---
 
-[← 이전 단원](05_JOIN.md) · [전체 목차](README.md) · [다음 단원 →](07_DML.md)
+[← 이전 단원](06_서브쿼리.md) · [전체 목차](README.md) · [다음 단원 →](08_트랜잭션.md)

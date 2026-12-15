@@ -1,60 +1,89 @@
-# 인덱스 (INDEX)
+# 뷰 (VIEW)
 
-[← 전체 목차](README.md) · [이전 단원](10_제약조건.md) · [다음 단원](12_VIEW.md)
+[← 전체 목차](README.md) · [이전 단원](11_INDEX.md) · [다음 단원](13_핵심요약.md)
 
-> 출처: DB 명령어 정리.pdf, p. 18. Oracle SQL 기준. 예제는 학습용으로 추가했다.
+> 출처: DB 명령어 정리.pdf, p. 19–20. Oracle SQL 기준. 예제는 학습용으로 추가했다.
 
-## 1. 개념
-행 위치(ROWID) 등을 이용해 데이터 검색 비용을 줄이기 위한 독립적인 스키마 객체다. 데이터 변경 시 인덱스도 함께 유지된다.
+## 1. 개념과 사용 목적
+일반 뷰는 SELECT 정의를 저장하는 논리적 가상 테이블이다. 실제 행 데이터를 별도로 저장하지 않는다(물리화 뷰는 별개).
+- 데이터 접근 제한: 필요한 행·열만 공개.
+- 복잡한 JOIN이나 집계 질의를 간단히 재사용.
+- 데이터 독립성 및 사용자별 관점 제공.
 
-## 2. 생성 및 제거
+## 2. 생성·조회·수정·제거
 ```sql
-CREATE INDEX study_emp_dept_ix ON study_emp (deptno);
-CREATE INDEX study_emp_name_sal_ix ON study_emp (ename, sal);
-DROP INDEX study_emp_dept_ix;
+CREATE OR REPLACE VIEW study_emp_v AS
+SELECT empno, ename, sal, deptno
+FROM study_emp WHERE deptno = 10
+WITH CHECK OPTION;
+
+SELECT * FROM study_emp_v;
+
+CREATE OR REPLACE VIEW study_emp_read_v AS
+SELECT empno, ename FROM study_emp WITH READ ONLY;
+
+DROP VIEW study_emp_read_v;
 ```
-PK/UNIQUE 제약조건에 필요한 인덱스가 자동 생성되거나 기존 인덱스를 활용할 수 있다. 제약조건을 강제하는 인덱스는 단독 제거가 제한될 수 있다.
-
-## 3. 인덱스의 장단점
-| 유리할 수 있는 경우 | 불리할 수 있는 경우 |
+| 옵션 | 의미 |
 |---|---|
-| WHERE, JOIN에서 자주 쓰는 열 | 매우 작은 테이블 |
-| 선택도가 높은 조건 | 대부분의 행을 읽는 조회 |
-| 다양한 값이 있는 열 | INSERT, UPDATE, DELETE가 매우 잦은 테이블 |
+| `OR REPLACE` | 기존 뷰 정의 재작성 |
+| `FORCE` / `NOFORCE` | 조건에 따라 강제 생성 / 기본 정상 생성 |
+| 열 별칭 목록 | 뷰 열 이름 지정 |
+| `WITH CHECK OPTION` | 뷰 조건을 벗어나는 변경 제한 |
+| `WITH READ ONLY` | 뷰를 통한 DML 금지 |
 
-원문의 2~4%는 학습용 경험칙이며 절대적인 기준은 아니다. 실행계획, 테이블 크기, 통계, 데이터 분포 등에 따라 달라진다.
+뷰 조회 시 DB가 정의된 SELECT를 기반으로 원본 데이터를 조회한다. 뷰 병합은 가능한 최적화 방식 중 하나이며 항상 수행되는 것은 아니다. DROP VIEW는 원본 테이블을 삭제하지 않는다.
 
-> 보충 정정: 일반 Oracle B-tree 인덱스는 인덱스 키 열이 모두 NULL인 행을 저장하지 않는 것이 일반적이다. 인덱스 유형에 따라 달라지므로 NULL이 많다는 이유만으로 생성 여부를 결정하지 않는다.
+## 3. 단순 뷰와 복합 뷰
+| 단순 뷰 | 복합 뷰 |
+|---|---|
+| 한 원본 테이블, 그룹 함수 없음 | 여러 테이블 조인 또는 그룹화 등 |
+| 일반적으로 DML 가능 | DML에 엄격한 제한 |
+| 표현식 열, 누락된 필수 열 등 주의 | DISTINCT, 집계·GROUP BY 등에 제한 |
+
+```sql
+-- 조인 복합 뷰 (HR 스키마 예시)
+CREATE OR REPLACE VIEW dept_loc_vu AS
+SELECT d.department_id, d.department_name, l.city
+FROM departments d JOIN locations l ON d.location_id = l.location_id;
+
+-- 집계 복합 뷰
+CREATE OR REPLACE VIEW dept_sum_vu (name, minsal, maxsal, avgsal) AS
+SELECT d.department_name, MIN(e.salary), MAX(e.salary), AVG(e.salary)
+FROM employees e JOIN departments d ON e.department_id = d.department_id
+GROUP BY d.department_name;
+```
+조인 뷰에서 변경 가능한 열은 키 보존 테이블 등 Oracle의 갱신 조건을 충족해야 한다. 키 보존은 조인 결과에서도 원래 키의 고유성이 유지되는지에 관한 개념이며 반드시 모든 관계가 1:1이어야 한다는 뜻은 아니다.
 
 ## 확인 문제
 
-### Q01. 인덱스의 주된 목적은?
+### Q01. 뷰는 실제 데이터를 별도로 저장하는가?
 
 <details>
 <summary>정답 확인하기</summary>
 
-검색 비용과 디스크 I/O를 줄이는 것.
+일반 뷰는 SELECT 정의를 저장하며 별도로 행을 저장하지 않는다.
 
 </details>
 
-### Q02. 인덱스가 많을 때 DML 비용은?
+### Q02. 읽기 전용 뷰를 만드는 옵션은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-인덱스도 유지해야 하므로 증가할 수 있다.
+WITH READ ONLY
 
 </details>
 
-### Q03. 복합 인덱스를 생성하는 문법은?
+### Q03. DROP VIEW 시 원본 테이블은?
 
 <details>
 <summary>정답 확인하기</summary>
 
-`CREATE INDEX 이름 ON 테이블 (열1, 열2);`
+삭제되지 않는다.
 
 </details>
 
 ---
 
-[← 이전 단원](10_제약조건.md) · [전체 목차](README.md) · [다음 단원 →](12_VIEW.md)
+[← 이전 단원](11_INDEX.md) · [전체 목차](README.md) · [다음 단원 →](13_핵심요약.md)
