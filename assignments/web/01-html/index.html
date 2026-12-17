@@ -1,0 +1,89 @@
+<!DOCTYPE html>     <!--HTML5 문서 정의( 문서 유형 선언문 )-->
+
+<html lang="ko">        <!-- HTML 문서 최상위 요소 -->
+
+<head>      <!-- HTML 문서 자체에 관한 정보와 설정을 포함하는 요소 -->
+
+    <!-- 주로 사용하는 메타데이터 속성값 -->
+    <meta charset="UTF-8">      <!-- 문자 인코딩 방식 -->
+    <meta name="author" content="백승록">
+    <meta name="description" content="자기소개 사이트">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 브라우저에서 웹페이지가 표시되는 영역 -->
+
+    <title> introduce </title>      <!-- HTML 페이지의 제목(브라우저의 제목 표시줄)-->
+
+</head>    <!--종료 태그 -->
+
+<body>      <!-- 문서의 본문을 정의하며, 제목, 단락, 이미지, 하이퍼링크, 표, 목록 등과 같은 모든 보이는 콘텐츠를 담는 컨테이너-->
+    <!-- 웹사이트의 도입부 ( 시맨틱 요소 ) -->
+    <header>
+
+    <h1>안녕하세요</h1>     <!-- 가장 높은 수준의 제목 -->
+
+    </header>
+    
+    <p>제 <b>이름</b>은 <strong>백승록</strong>입니다</p>      <!-- 하나의 문단, strong은 중요한 내용을 강조하는 요소 -->
+
+    <!-- 이동 링크를 정의 ( 시맨틱 요소 ) -->
+    <nav>
+        <a href="#about">자기소개</a>
+        <a href="#routine">하루 루틴</a>
+        <a href="#routine-order">하루 루틴의 순서</a>
+    </nav>
+
+    <hr>        <!-- 내용의 주제 전환을 나타내는 수평 구분선(보이드 엘리멘트) -->
+
+    <main>
+
+    <!-- 주제별로 묶음 ( 시맨틱 요소 ) -->
+    <section id="about">
+        <h2>자기소개</h2>       <!-- h1보다 한 단계 낮은 수준의 제목 -->
+
+        <img src="images/cww.jpg" alt="프로필 사진" width="200" height="300"> <!-- 이미지 보이드 엘리멘트-->
+         
+
+        <p>글로벌시스템융합과에 재학중인 1학년입니다</p>
+        <p>현재 HTML과 CSS를 공부하고 있습니다</p>
+
+    </section>      
+
+    <section id="routine">
+        <h2>하루 루틴</h2>
+
+        <ul>        <!-- 순서가 없는 목록을 정의하는 요소 -->
+            <li>수업 내용 복습하기</li>       <!-- 목록의 개별 항목을 정의하는 요소 -->
+            <li>일본어 공부하기</li>
+            <li>프로그래밍 공부하기</li>
+        </ul>
+
+    </section>
+
+    <section id="routine-order">
+        <h2>하루 루틴의 순서</h2>
+
+        <ol>        <!-- 순서가 있는 목록을 정의하는 요소 -->
+            <li>먼저 해야 할 일 정리 및 우선 순위 과제</li>
+            <li>일본어 단어 암기</li>       <!-- 두 번째 항목 -->
+            <li>수업 내용 복습 및 전공능력을 위한 공부</li>       <!-- 세 번째 항목 -->
+            <li>일본어 회화 연습</li>       <!-- 네 번째 항목 -->
+        </ol>
+
+    </section>
+
+    </main>
+
+    <hr>
+
+    <!-- 마무리 정보 ( 시맨틱 요소 )-->
+    <footer>
+    
+        <p>제 집에 한번 놀러오세요^^ <a href="https://github.com/Seungrok1011">GitHub 방문하기</a></p>
+        <!-- a 요소는 하이퍼링크 생성, href는 이동할 페이지의 주소 지정 -->
+
+        <a href="README.md">과제 요구사항 및 주의사항</a>
+
+    </footer>
+    
+</body>
+</html>
