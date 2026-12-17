@@ -58,6 +58,7 @@ def plain(s):
     return html.unescape(re.sub(r'<[^>]+>',' ',render(s)))
 
 def subject_for(path):
+    if PurePosixPath(path).parts[:2] == ('HTML', 'HTML_Study'): return 'HTML'
     parts=PurePosixPath(path).parts[:-1]
     known=next((SUBJECTS[x.lower()] for x in parts if x.lower() in SUBJECTS), None)
     if known:return known
