@@ -1,14 +1,18 @@
-import config from './firebase-config.js';
+import config from './firebase-config.js?v=46';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
-import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,signInAnonymously} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
 import {getFirestore,collection,doc,onSnapshot,serverTimestamp,runTransaction,addDoc,setDoc,deleteDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 
 export async function connect(token,handlers){
+ if(!config?.projectId||!config.apiKey||!config.appId)throw {code:'missing-config'};
+ handlers.phase('auth');
  const app=initializeApp(config,'winter43');
+
+ const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
  const db=getFirestore(app);
- const auth=getAuth(app);
  await auth.authStateReady();
  const uid=(auth.currentUser || (await signInAnonymously(auth)).user).uid;
+ handlers.phase('firestore');
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('winter-room-v45:'+token));
  const room=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
  const group=name=>collection(db,'trips',room,name);
