@@ -1,0 +1,7 @@
+private/
+.env*
+.wrangler/
+node_modules/
+*.mp4
+*.zip
+.DS_Store
