@@ -1,5 +1,5 @@
 (async()=>{
- const form=document.querySelector('form'),status=document.querySelector('[role=status]');
+ const status=document.querySelector('[role=status]');
  async function unlock(value){
   const token=value.trim().split('#').pop();
   try{
@@ -14,12 +14,18 @@
    };
    const page=new TextDecoder().decode(await load('trip'));
    const mode=await fetch('./mode.json',{cache:'no-cache'}).then(r=>r.json());
+   try{sessionStorage.setItem(slot,token)}catch{}
    document.open();
    window.unsealTrip=load;window.tripShared=mode.shared===true;window.tripAccess=token;
    document.write(page);document.close();
-  }catch{status.textContent='초대 링크와 연결을 확인해 줘. 招待リンクと接続を確認してね。'}
+  }catch{status.textContent='페이지를 열지 못했어. 받은 주소로 다시 접속해 줘. 受け取ったURLからもう一度開いてね。'}
  }
- form.onsubmit=e=>{e.preventDefault();unlock(document.querySelector('#access').value)};
+ const slot='winter43:'+location.pathname;
+ let value=location.hash.slice(1);
+ if(!value||['overview','plan','prep','top'].includes(value)){
+  try{value=sessionStorage.getItem(slot)||''}catch{}
+ }
  if(location.protocol==='file:')status.textContent='GitHub Pages 또는 localhost에서 열어 줘.';
- else if(location.hash.length===33)await unlock(location.hash);
+ else if(value.length===32)await unlock(value);
+ else status.textContent='비공개 여행 일정입니다. この旅程は非公開です。';
 })();
