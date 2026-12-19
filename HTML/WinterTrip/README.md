@@ -1,69 +1,32 @@
-# Osaka → Nagoya | 겨울 여행
+# WinterTrip · Firebase v45
 
-2026.12.26–2027.01.01 • 6박 7일 • 한국어 / 日本語
+기존 GitHub Pages 주소와 개인용 바로가기를 유지합니다. 이 파일은 v44 전용 업데이트입니다. 기존 docs/assets/august-1.bin, august-2.bin, style.css와 tools 폴더를 지우지 마세요.
 
-기존 배포본 v43의 일정을 복사한 독립 프로젝트입니다. 일정과 8월 영상은 docs/assets에 암호화해 보관합니다. 개인용 주소는 공개 저장소에 올리지 마세요.
+## 설정 순서
 
-## GitHub Pages에 올리기
+1. https://console.firebase.google.com/ 에서 여행 전용 프로젝트를 만듭니다. 웹 앱(</>)을 등록합니다. 별도 Hosting은 필요 없습니다.
+2. Authentication → Sign-in method에서 익명(Anonymous)을 사용 설정합니다.
+3. Firestore Database → 데이터베이스 만들기에서 Standard, (default), 프로덕션 모드를 선택합니다. 위치는 서울이 편합니다. Realtime Database와 다른 제품입니다.
+4. Firestore Database → 규칙(Rules) 탭에서 이 폴더의 firestore.rules 전체를 복사해 붙여 넣고 게시합니다. 이 규칙은 여행 전용 프로젝트 기준입니다. 기존의 다른 앱이 연결된 프로젝트의 규칙을 덮어쓰지 마세요. Git에 파일을 올리는 것만으로는 규칙이 게시되지 않습니다.
+5. 프로젝트 설정 → 일반 → 내 앱 → SDK 설정 및 구성 → 구성(Config)에서 const firebaseConfig = { ... }; 부분을 docs/firebase-config.js의 같은 부분과 교체합니다. 맨 아래 export default firebaseConfig; 는 남겨둡니다. 관리용 서비스 계정 파일이나 비공개 키는 사용하지 않습니다.
+6. 기존 HTML/WinterTrip 안에 덮어쓴 뒤 변경된 파일을 커밋하고 푸시합니다. GitHub Pages 설정은 그대로 둡니다.
 
-1. 압축을 풀고 README.md가 있는 폴더에서 시작합니다. 새 저장소를 쓰면 기존 Pages 설정을 유지할 수 있습니다.
-2. 이 폴더의 내용을 저장소 루트에 올립니다. ZIP 자체를 올리면 페이지가 열리지 않습니다.
-3. GitHub 저장소의 Settings → Pages → Deploy from a branch에서 main과 /docs를 선택하고 Save를 누릅니다.
-4. 전달받은 여행 페이지 바로가기를 열면 일정이 바로 표시됩니다. 기본 주소만 열면 개인 일정과 영상이 표시되지 않습니다.
-
-빈 원격 저장소를 만든 뒤 PowerShell에서 아래 명령을 사용할 수 있습니다. 마지막 세 줄은 실제 저장소 주소로 바꿔 실행하세요.
-
-```powershell
-git init -b main
-git add .gitignore README.md docs server tools wrangler.jsonc
+~~~powershell
+Set-Location C:\Users\jagem\class_content\HTML\WinterTrip
+git add README.md firestore.rules docs/index.html docs/start.js docs/shared.js docs/firebase-config.js docs/mode.json docs/assets/trip.bin
 git status
-git commit -m "Add Osaka Nagoya winter planner"
-git remote add origin https://github.com/USERNAME/REPO.git
-git push -u origin main
-```
-
-이미 배포 중인 Pages 저장소의 하위 경로에 추가할 때는 docs 안의 파일과 assets 폴더를 통째로 원하는 하위 폴더에 복사하면 됩니다. 기존 Pages 설정을 바꿀 필요가 없습니다.
-
-## 내 컴퓨터에서 확인
-
-```powershell
-python -m http.server 8080 --directory docs --bind 127.0.0.1
-```
-
-http://localhost:8080/ 에서 엽니다. HTML 파일을 더블클릭하면 데이터 파일을 읽을 수 없습니다. 지도, 날씨, 외부 번역은 인터넷이 필요합니다. 영상은 재생 버튼을 처음 누를 때 약 28MB를 내려받습니다.
-
-## 두 가지 저장 방식
-
-- GitHub Pages 단독 실행 시 일정 수정과 투표, 의견은 해당 브라우저에 저장됩니다. 브라우저 데이터를 삭제하면 변경 사항이 사라집니다. 각자 수정해도 기존 공유 사이트에는 영향을 주지 않습니다.
-- 공동 편집은 server/worker.mjs와 wrangler.jsonc를 포함한 이 프로젝트 전체를 Cloudflare Workers에 배포하고 그 주소로 접속합니다. R2 사용이 가능한 계정과 Node.js가 필요합니다. 아래 명령은 새 버킷을 사용하는 경우입니다.
-
-```powershell
-npx wrangler login
-npx wrangler r2 bucket create osaka-nagoya-winter
-npx wrangler deploy
-```
-
-Worker 배포 시에도 개인용 주소의 # 뒤 값은 유지하세요. Worker가 /mode.json에서 공유 모드를 활성화합니다. GitHub Pages 주소는 계속 기기별 저장 모드입니다. 기존 사이트의 일정 수정분을 초기 일정으로 반영했고, 투표와 의견은 새로 시작합니다. 기존 친구들의 브라우저 식별자나 개인 체크 상태는 이전하지 않습니다. 공동 편집본의 데이터는 새 버킷에 저장됩니다.
-
-## HTML, JavaScript, 영상 원본 편집
-
-Node.js 22 이상으로 아래 명령을 실행하세요. 별도 패키지 설치는 필요 없습니다. 소스 복원 도구를 사용할 때만 여행 페이지 바로가기 주소가 필요합니다.
-
-```powershell
-$env:TRIP_LINK = Read-Host "여행 페이지 바로가기"
-node tools/source.mjs unpack
-```
-
-- private/index.html에 배너가 포함된 HTML이, private/app.js에 전체 일정·장소 사진·프런트 코드가 복원됩니다.
-- private/august.mp4는 8월 영상입니다. docs/style.css는 바로 편집할 수 있습니다.
-- unpack은 원본을 보호하기 위해 같은 이름의 파일이 존재하면 중단됩니다. private 파일을 편집하고 다음 명령으로 다시 묶습니다.
-
-```powershell
-node tools/source.mjs pack
-Remove-Item Env:TRIP_LINK
-git add docs
-git commit -m "Update winter trip"
+git commit -m "Connect WinterTrip to Firebase"
 git push
-```
+~~~
 
-private 폴더는 Git에서 제외됩니다. 웹 업로드 시에도 직접 올리지 마세요. 링크를 아는 사람은 파일을 내려받아 볼 수 있으므로 공유 범위에 유의하세요.
+## 확인
+
+기존 개인용 주소를 PC와 휴대폰에서 각각 열고 친구들 의견에 짧은 글을 올립니다. 새로고침 없이 반대쪽에도 보이는지 확인하세요. 연결 오류가 나면 인증 방식, 규칙 게시, 웹 앱 설정값과 브라우저 콘솔을 점검합니다. 개발 중에는 python -m http.server 8080 --directory docs --bind 127.0.0.1 로 확인할 수 있습니다. 로컬 주소에도 개인용 주소의 # 이후 부분이 필요합니다.
+
+## 데이터
+
+- v44 ZIP의 초기 일정으로 시작합니다. 새로 저장하는 일정과 투표, 의견이 Firestore에 동기화됩니다. 기존 브라우저에만 저장한 편집 내역과 이전 사이트의 투표·댓글은 자동으로 옮기지 않습니다. 변경 전 개인 수정 내용을 복사해 두세요.
+- Firebase가 브라우저별로 익명 계정을 발급합니다. 브라우저가 달라지거나 사이트 데이터를 삭제하면 새 사용자로 인식될 수 있습니다. 의견 삭제는 작성한 계정에서 가능합니다.
+- 개인 준비물과 언어는 기기별 설정입니다. 사진과 영상은 GitHub Pages가 제공합니다. 서버에 저장한 변경 일정과 의견은 Firestore에 평문으로 저장됩니다. 이 프로젝트의 운영자와 같은 개인용 주소를 가진 친구들이 볼 수 있으니 민감한 정보는 올리지 마세요.
+- 공개 저장소에는 개인용 주소와 private 폴더를 올리지 마세요. 기본 URL만으로는 새 브라우저에서 일정이 열리지 않습니다. 이미 접근한 탭은 세션 동안 접근을 유지합니다.
+- 이 버전은 Cloudflare 설정을 사용하지 않습니다. 기존 tools/source.mjs로 원본을 풀 때는 비어 있는 private 폴더를 사용하세요. v44에서 풀어둔 원본을 다시 pack하면 Firebase 수정이 사라집니다.

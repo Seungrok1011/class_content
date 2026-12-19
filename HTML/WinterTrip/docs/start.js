@@ -13,7 +13,7 @@
     return crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.subarray(12));
    };
    const page=new TextDecoder().decode(await load('trip'));
-   const mode=await fetch('./mode.json',{cache:'no-cache'}).then(r=>r.json());
+   const mode={shared:true};
    try{sessionStorage.setItem(slot,token)}catch{}
    document.open();
    window.unsealTrip=load;window.tripShared=mode.shared===true;window.tripAccess=token;

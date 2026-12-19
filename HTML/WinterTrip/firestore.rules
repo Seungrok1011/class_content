@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /trips/{room} {
+      function member() {
+        return request.auth != null && room.size() == 64 &&
+          hashing.sha256(room.toUtf8()).toHexString().lower() == 'a049cf8b9788e46089a5304b3582fadc98a936a61940d8773e80289b69e370a6';
+      }
+      match /days/{day} {
+        allow read: if member();
+        allow create, update: if member() && day.matches('[0-6]')
+          && request.resource.data.keys().hasOnly(['rows','rev'])
+          && request.resource.data.rows is string && request.resource.data.rows.size() <= 100000
+          && request.resource.data.rev is int
+          && request.resource.data.rev == (resource == null ? 1 : resource.data.rev + 1);
+      }
+      match /votes/{id} {
+        allow read: if member();
+        allow create, update: if member() && request.resource.data.keys().hasOnly(['place','owner'])
+          && request.resource.data.owner == request.auth.uid
+          && request.resource.data.place.matches('p[0-9a-f]{8}')
+          && id == request.auth.uid + '_' + request.resource.data.place;
+        allow delete: if member() && resource.data.owner == request.auth.uid;
+      }
+      match /posts/{id} {
+        allow read: if member();
+        allow create: if member() && id.matches('[A-Za-z0-9]{20}')
+          && request.resource.data.keys().hasOnly(['owner','name','body','day','at','from'])
+          && request.resource.data.owner == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+          && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 350
+          && request.resource.data.day is int && request.resource.data.day >= 0 && request.resource.data.day <= 7
+          && request.resource.data.from in ['ja','ko'] && request.resource.data.at == request.time;
+        allow delete: if member() && resource.data.owner == request.auth.uid;
+      }
+    }
+  }
+}
