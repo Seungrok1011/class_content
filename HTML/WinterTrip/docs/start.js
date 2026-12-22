@@ -7,7 +7,7 @@
    status.textContent='불러오는 중… · 読み込み中…';
    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(token),'AES-GCM',false,['decrypt']);
    const load=async name=>{
-    const res=await fetch('./assets/'+name+'.bin'+(name==='trip'?'?v=60':''));
+    const res=await fetch('./assets/'+name+'.bin'+(name==='trip'?'?v=63':''));
     if(!res.ok)throw Error();
     const data=new Uint8Array(await res.arrayBuffer());
     return crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.subarray(12));
